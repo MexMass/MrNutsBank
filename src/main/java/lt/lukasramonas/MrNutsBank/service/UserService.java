@@ -9,7 +9,7 @@ import java.util.Optional;
 interface UserService {
     User register(UserDto userDto);
     List<User> findAll();
-    Optional<User> findById();
-    Optional<User> findByUsername();
+    Optional<User> findById(Long id);
+    Optional<User> findByUsername(String username);
     void delete(Long id);
 }
