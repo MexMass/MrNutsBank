@@ -3,8 +3,6 @@ package lt.lukasramonas.MrNutsBank.service;
 import lt.lukasramonas.MrNutsBank.dto.UserDto;
 import lt.lukasramonas.MrNutsBank.model.User;
 import lt.lukasramonas.MrNutsBank.repository.UserRepository;
-import lt.lukasramonas.MrNutsBank.util.EmailAlreadyExistsException;
-import lt.lukasramonas.MrNutsBank.util.UsernameAlreadyExistsException;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.List;
