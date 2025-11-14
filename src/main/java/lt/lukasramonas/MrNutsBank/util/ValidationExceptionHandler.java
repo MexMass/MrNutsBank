@@ -15,7 +15,7 @@ import java.util.Map;
 @ResponseStatus(HttpStatus.BAD_REQUEST)
 public class ValidationExceptionHandler {
 
-    // Bean validation
+    // Bean validation exceptions
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public Map<String, String> handleValidationExceptions(MethodArgumentNotValidException ex) {
         Map<String, String> errors = new HashMap<>();
@@ -28,7 +28,7 @@ public class ValidationExceptionHandler {
         return errors;
     }
 
-    // Database Exceptions
+    // Database exceptions
     @ExceptionHandler(DataIntegrityViolationException.class)
     public Map<String, String> handleDatabaseExceptions(DataIntegrityViolationException ex) {
         Map<String, String> errors = new HashMap<>();
