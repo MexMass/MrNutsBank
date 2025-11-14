@@ -10,13 +10,13 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/v1")
+@RequestMapping("/api/v1/users")
 public class UserController {
 
     @Autowired
     private UserServiceImpl userService;
 
-    @GetMapping("/users")
+    @GetMapping
     public ResponseEntity<List<UserDto>> getAll(){
         return ResponseEntity.ok(
                 userService.findAll().stream().map(UserMapper::toDto).toList());
