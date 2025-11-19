@@ -45,10 +45,10 @@ class UserRepositoryTest {
         User savedUser = userRepository.save(user);
 
         assertNotNull(savedUser.getId());
-        assertEquals("John Pork", savedUser.getName());
-        assertEquals("porker11",savedUser.getUsername());
-        assertEquals("porkpass22$",savedUser.getPassword());
-        assertEquals("john.pork@gmail.com",savedUser.getEmail());
+        assertEquals(user.getName(), savedUser.getName());
+        assertEquals(user.getUsername(),savedUser.getUsername());
+        assertEquals(user.getPassword(),savedUser.getPassword());
+        assertEquals(user.getEmail(),savedUser.getEmail());
     }
 
     @Test
@@ -76,6 +76,15 @@ class UserRepositoryTest {
         userRepository.save(user);
 
         assertEquals(user,userRepository.findByEmail(user.getEmail()).orElseGet(() -> null));
+    }
+
+    @Test
+    public void save_NullValuesShouldThrow_DataIntegrityViolationException(){
+        User user = new User();
+
+        assertThrows(DataIntegrityViolationException.class,() -> {
+            userRepository.save(user);
+        });
     }
 
     @Test
