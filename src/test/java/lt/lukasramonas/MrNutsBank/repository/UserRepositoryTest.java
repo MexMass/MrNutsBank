@@ -94,8 +94,47 @@ class UserRepositoryTest {
     }
 
     @Test
-    public void save_NullValuesShouldThrow_DataIntegrityViolationException(){
+    public void save_NullNameShouldThrow_DataIntegrityViolationException(){
         User user = new User();
+        user.setUsername("porker11");
+        user.setPassword("porkpass22$");
+        user.setEmail("john.pork@gmail.com");
+
+        assertThrows(DataIntegrityViolationException.class,() -> {
+            userRepository.save(user);
+        });
+    }
+
+    @Test
+    public void save_NullUsernameShouldThrow_DataIntegrityViolationException(){
+        User user = new User();
+        user.setName("John Pork");
+        user.setPassword("porkpass22$");
+        user.setEmail("john.pork@gmail.com");
+
+        assertThrows(DataIntegrityViolationException.class,() -> {
+            userRepository.save(user);
+        });
+    }
+
+    @Test
+    public void save_NullPasswordShouldThrow_DataIntegrityViolationException(){
+        User user = new User();
+        user.setName("John Pork");
+        user.setUsername("porker11");
+        user.setEmail("john.pork@gmail.com");
+
+        assertThrows(DataIntegrityViolationException.class,() -> {
+            userRepository.save(user);
+        });
+    }
+
+    @Test
+    public void save_NullEmailShouldThrow_DataIntegrityViolationException(){
+        User user = new User();
+        user.setName("John Pork");
+        user.setUsername("porker11");
+        user.setPassword("porkpass22$");
 
         assertThrows(DataIntegrityViolationException.class,() -> {
             userRepository.save(user);
