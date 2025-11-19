@@ -33,7 +33,7 @@ class UserRepositoryTest {
     UserRepository userRepository;
 
     @Test
-    public void postgresTestContainer_ConnectionEstablished(){
+    public void postgres_ConnectionEstablished(){
         assertTrue(postgres.isCreated());
         assertTrue(postgres.isRunning());
     }
@@ -54,9 +54,34 @@ class UserRepositoryTest {
     @Test
     public void save_NullValuesShouldThrow_DataIntegrityViolationException(){
         User user = new User();
+
         assertThrows(DataIntegrityViolationException.class,() -> {
-            User savedUser = userRepository.save(user);
+            userRepository.save(user);
         });
+    }
+
+    @Test
+    public void save_NonUniqueUsernameShouldThrow_DataIntegrityViolationException(){
+        User user1 = new User("Bob", "bobbyUsername", "bobbyPass", "bob@gmail.com");
+        User user2 = new User("Fred", "bobbyUsername", "fredPass", "fred@gmail.com");
+
+        userRepository.save(user1);
+
+        assertThrows(DataIntegrityViolationException.class,() -> {
+            userRepository.save(user2);
+        },"Username already exists");
+    }
+
+    @Test
+    public void save_NonUniqueEmailShouldThrow_DataIntegrityViolationException(){
+        User user1 = new User("Bob", "bobbyUsername", "bobbyPass", "bob@gmail.com");
+        User user2 = new User("Louis", "louisUsername", "fredPass", "bob@gmail.com");
+
+        userRepository.save(user1);
+
+        assertThrows(DataIntegrityViolationException.class,() -> {
+            userRepository.save(user2);
+        },"Email already exists");
     }
 
 }
