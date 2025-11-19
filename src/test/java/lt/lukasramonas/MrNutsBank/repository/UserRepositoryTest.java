@@ -61,6 +61,24 @@ class UserRepositoryTest {
     }
 
     @Test
+    public void findByUsername_ShouldReturnUser(){
+        User user = new User("John Pork", "porker11", "porkpass22$", "john.pork@gmail.com");
+
+        userRepository.save(user);
+
+        assertEquals(user,userRepository.findByUsername(user.getUsername()).orElseGet(() -> null));
+    }
+
+    @Test
+    public void findByEmail_ShouldReturnUser(){
+        User user = new User("John Pork", "porker11", "porkpass22$", "john.pork@gmail.com");
+
+        userRepository.save(user);
+
+        assertEquals(user,userRepository.findByEmail(user.getEmail()).orElseGet(() -> null));
+    }
+
+    @Test
     public void save_NonUniqueUsernameShouldThrow_DataIntegrityViolationException(){
         User user1 = new User("Bob", "bobbyUsername", "bobbyPass", "bob@gmail.com");
         User user2 = new User("Fred", "bobbyUsername", "fredPass", "fred@gmail.com");
