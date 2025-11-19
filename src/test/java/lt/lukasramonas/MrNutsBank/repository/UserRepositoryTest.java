@@ -13,6 +13,8 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -66,20 +68,17 @@ class UserRepositoryTest {
         User user1 = new User("John Pork", "porker11", "porkpass22$", "john.pork@gmail.com");
         User user2 = new User("Marvin Moose", "marvin912", "marvinpass4", "marvin.moose@gmail.com");
         User user3 = new User("Crispin Crow", "crispy4", "crispCrow991", "crispy.crow@gmail.com");
+        Set<String> expected = Set.of(user1.getUsername(), user2.getUsername(), user3.getUsername());
 
         userRepository.saveAll(List.of(user1,user2,user3));
-        List<String> savedUsernames = userRepository.findAll()
+        Set<String> savedUsernames = userRepository.findAll()
         .stream()
         .map(User::getUsername)
-        .toList();
+        .collect(Collectors.toSet());
 
         assertEquals(3,savedUsernames.size());
-        assertTrue(
-                savedUsernames.containsAll(
-                        List.of(
-                                user1.getUsername(),
-                                user2.getUsername(),
-                                user3.getUsername())));
+
+        assertEquals(expected,savedUsernames);
 
     }
 
