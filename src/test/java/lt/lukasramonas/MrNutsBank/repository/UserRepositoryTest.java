@@ -112,9 +112,7 @@ class UserRepositoryTest {
         user.setPassword("porkpass22$");
         user.setEmail("john.pork@gmail.com");
 
-        assertThrows(DataIntegrityViolationException.class,() -> {
-            userRepository.save(user);
-        });
+        assertThrows(DataIntegrityViolationException.class,() -> userRepository.save(user));
     }
 
     @Test
@@ -124,9 +122,7 @@ class UserRepositoryTest {
         user.setPassword("porkpass22$");
         user.setEmail("john.pork@gmail.com");
 
-        assertThrows(DataIntegrityViolationException.class,() -> {
-            userRepository.save(user);
-        });
+        assertThrows(DataIntegrityViolationException.class,() -> userRepository.save(user));
     }
 
     @Test
@@ -136,9 +132,7 @@ class UserRepositoryTest {
         user.setUsername("porker11");
         user.setEmail("john.pork@gmail.com");
 
-        assertThrows(DataIntegrityViolationException.class,() -> {
-            userRepository.save(user);
-        });
+        assertThrows(DataIntegrityViolationException.class,() -> userRepository.save(user));
     }
 
     @Test
@@ -148,9 +142,7 @@ class UserRepositoryTest {
         user.setUsername("porker11");
         user.setPassword("porkpass22$");
 
-        assertThrows(DataIntegrityViolationException.class,() -> {
-            userRepository.save(user);
-        });
+        assertThrows(DataIntegrityViolationException.class,() -> userRepository.save(user));
     }
 
     @Test
@@ -160,9 +152,7 @@ class UserRepositoryTest {
 
         userRepository.save(user1);
 
-        assertThrows(DataIntegrityViolationException.class,() -> {
-            userRepository.save(user2);
-        });
+        assertThrows(DataIntegrityViolationException.class,() -> userRepository.save(user2));
     }
 
     @Test
@@ -172,8 +162,6 @@ class UserRepositoryTest {
 
         userRepository.save(user1);
 
-        assertThrows(DataIntegrityViolationException.class,() -> {
-            userRepository.save(user2);
-        });
+        assertThrows(DataIntegrityViolationException.class,() -> userRepository.save(user2));
     }
 }
