@@ -12,6 +12,8 @@ import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 @DataJpaTest
@@ -52,12 +54,25 @@ class UserRepositoryTest {
     }
 
     @Test
-    public void save_NullValuesShouldThrow_DataIntegrityViolationException(){
-        User user = new User();
+    public void findAll_ShouldReturnAllSavedUsers(){
+        User user1 = new User("John Pork", "porker11", "porkpass22$", "john.pork@gmail.com");
+        User user2 = new User("Marvin Moose", "marvin912", "marvinpass4", "marvin.moose@gmail.com");
+        User user3 = new User("Crispin Crow", "crispy4", "crispCrow991", "crispy.crow@gmail.com");
 
-        assertThrows(DataIntegrityViolationException.class,() -> {
-            userRepository.save(user);
-        });
+        userRepository.saveAll(List.of(user1,user2,user3));
+        List<String> savedUsernames = userRepository.findAll()
+        .stream()
+        .map(User::getUsername)
+        .toList();
+
+        assertEquals(3,userRepository.findAll().size());
+        assertTrue(
+                savedUsernames.containsAll(
+                        List.of(
+                                user1.getUsername(),
+                                user2.getUsername(),
+                                user3.getUsername())));
+
     }
 
     @Test
