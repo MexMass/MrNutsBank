@@ -81,7 +81,13 @@ class UserRepositoryTest {
 
         userRepository.save(user);
 
-        assertEquals(user,userRepository.findByUsername(user.getUsername()).orElseGet(() -> null));
+        User savedUser = userRepository.findByUsername(user.getUsername()).orElseGet(() -> null);
+
+        assertNotNull(savedUser);
+        assertEquals(user.getName(), savedUser.getName());
+        assertEquals(user.getUsername(),savedUser.getUsername());
+        assertEquals(user.getPassword(),savedUser.getPassword());
+        assertEquals(user.getEmail(),savedUser.getEmail());
     }
 
     @Test
@@ -90,7 +96,13 @@ class UserRepositoryTest {
 
         userRepository.save(user);
 
-        assertEquals(user,userRepository.findByEmail(user.getEmail()).orElseGet(() -> null));
+        User savedUser = userRepository.findByEmail(user.getEmail()).orElseGet(() -> null);
+
+        assertNotNull(savedUser);
+        assertEquals(user.getName(), savedUser.getName());
+        assertEquals(user.getUsername(),savedUser.getUsername());
+        assertEquals(user.getPassword(),savedUser.getPassword());
+        assertEquals(user.getEmail(),savedUser.getEmail());
     }
 
     @Test
