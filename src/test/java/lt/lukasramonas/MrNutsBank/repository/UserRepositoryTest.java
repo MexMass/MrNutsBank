@@ -34,6 +34,10 @@ class UserRepositoryTest {
     @Autowired
     UserRepository userRepository;
 
+    private User createValidUser(){
+        return new User("John Pork", "porker11", "porkpass22$", "john.pork@gmail.com");
+    }
+
     @Test
     public void postgres_ConnectionEstablished(){
         assertTrue(postgres.isCreated());
@@ -77,7 +81,7 @@ class UserRepositoryTest {
 
     @Test
     public void findByUsername_ShouldReturnUser(){
-        User user = new User("John Pork", "porker11", "porkpass22$", "john.pork@gmail.com");
+        User user = createValidUser();
 
         userRepository.save(user);
 
@@ -92,7 +96,7 @@ class UserRepositoryTest {
 
     @Test
     public void findByEmail_ShouldReturnUser(){
-        User user = new User("John Pork", "porker11", "porkpass22$", "john.pork@gmail.com");
+        User user = createValidUser();
 
         userRepository.save(user);
 
@@ -107,40 +111,32 @@ class UserRepositoryTest {
 
     @Test
     public void save_NullNameShouldThrow_DataIntegrityViolationException(){
-        User user = new User();
-        user.setUsername("porker11");
-        user.setPassword("porkpass22$");
-        user.setEmail("john.pork@gmail.com");
+        User user = createValidUser();
+        user.setName(null);
 
         assertThrows(DataIntegrityViolationException.class,() -> userRepository.save(user));
     }
 
     @Test
     public void save_NullUsernameShouldThrow_DataIntegrityViolationException(){
-        User user = new User();
-        user.setName("John Pork");
-        user.setPassword("porkpass22$");
-        user.setEmail("john.pork@gmail.com");
+        User user = createValidUser();
+        user.setUsername(null);
 
         assertThrows(DataIntegrityViolationException.class,() -> userRepository.save(user));
     }
 
     @Test
     public void save_NullPasswordShouldThrow_DataIntegrityViolationException(){
-        User user = new User();
-        user.setName("John Pork");
-        user.setUsername("porker11");
-        user.setEmail("john.pork@gmail.com");
+        User user = createValidUser();
+        user.setPassword(null);
 
         assertThrows(DataIntegrityViolationException.class,() -> userRepository.save(user));
     }
 
     @Test
     public void save_NullEmailShouldThrow_DataIntegrityViolationException(){
-        User user = new User();
-        user.setName("John Pork");
-        user.setUsername("porker11");
-        user.setPassword("porkpass22$");
+        User user = createValidUser();
+        user.setPassword(null);
 
         assertThrows(DataIntegrityViolationException.class,() -> userRepository.save(user));
     }
