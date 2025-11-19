@@ -150,7 +150,7 @@ class UserRepositoryTest {
 
         assertThrows(DataIntegrityViolationException.class,() -> {
             userRepository.save(user2);
-        },"Username already exists");
+        });
     }
 
     @Test
