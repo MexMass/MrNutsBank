@@ -69,7 +69,7 @@ class UserRepositoryTest {
         .map(User::getUsername)
         .toList();
 
-        assertEquals(3,userRepository.findAll().size());
+        assertEquals(3,savedUsernames.size());
         assertTrue(
                 savedUsernames.containsAll(
                         List.of(
