@@ -38,6 +38,13 @@ class UserRepositoryTest {
         return new User("John Pork", "porker11", "porkpass22$", "john.pork@gmail.com");
     }
 
+    private void assertUsersEqual(User user1, User user2){
+        assertEquals(user1.getName(), user2.getName());
+        assertEquals(user1.getUsername(),user2.getUsername());
+        assertEquals(user1.getPassword(),user2.getPassword());
+        assertEquals(user1.getEmail(),user2.getEmail());
+    }
+
     @Test
     public void postgres_ConnectionEstablished(){
         assertTrue(postgres.isCreated());
@@ -51,10 +58,7 @@ class UserRepositoryTest {
         User savedUser = userRepository.save(user);
 
         assertNotNull(savedUser.getId());
-        assertEquals(user.getName(), savedUser.getName());
-        assertEquals(user.getUsername(),savedUser.getUsername());
-        assertEquals(user.getPassword(),savedUser.getPassword());
-        assertEquals(user.getEmail(),savedUser.getEmail());
+        assertUsersEqual(user, savedUser);
     }
 
     @Test
@@ -88,10 +92,7 @@ class UserRepositoryTest {
         User savedUser = userRepository.findByUsername(user.getUsername()).orElseGet(() -> null);
 
         assertNotNull(savedUser);
-        assertEquals(user.getName(), savedUser.getName());
-        assertEquals(user.getUsername(),savedUser.getUsername());
-        assertEquals(user.getPassword(),savedUser.getPassword());
-        assertEquals(user.getEmail(),savedUser.getEmail());
+        assertUsersEqual(user, savedUser);
     }
 
     @Test
@@ -103,10 +104,7 @@ class UserRepositoryTest {
         User savedUser = userRepository.findByEmail(user.getEmail()).orElseGet(() -> null);
 
         assertNotNull(savedUser);
-        assertEquals(user.getName(), savedUser.getName());
-        assertEquals(user.getUsername(),savedUser.getUsername());
-        assertEquals(user.getPassword(),savedUser.getPassword());
-        assertEquals(user.getEmail(),savedUser.getEmail());
+        assertUsersEqual(user, savedUser);
     }
 
     @Test
