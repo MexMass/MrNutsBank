@@ -136,7 +136,7 @@ class UserRepositoryTest {
     @Test
     public void save_NullEmailShouldThrow_DataIntegrityViolationException(){
         User user = createValidUser();
-        user.setPassword(null);
+        user.setEmail(null);
 
         assertThrows(DataIntegrityViolationException.class,() -> userRepository.save(user));
     }
