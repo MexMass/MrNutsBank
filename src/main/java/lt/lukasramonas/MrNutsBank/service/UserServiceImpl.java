@@ -5,6 +5,7 @@ import lt.lukasramonas.MrNutsBank.model.User;
 import lt.lukasramonas.MrNutsBank.repository.UserRepository;
 import lt.lukasramonas.MrNutsBank.util.UserMapper;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -18,6 +19,8 @@ public class UserServiceImpl implements UserService{
 
     @Override
     public void register(UserDto userDto){
+        BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder(12);
+        userDto.setPassword(passwordEncoder.encode(userDto.getPassword()));
         User user = UserMapper.toUser(userDto);
         user.setEnabled(false);
         user.setRole("USER");
