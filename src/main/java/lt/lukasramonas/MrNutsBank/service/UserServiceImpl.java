@@ -19,8 +19,7 @@ public class UserServiceImpl implements UserService{
 
     @Override
     public void register(UserDto userDto){
-        BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder(12);
-        userDto.setPassword(passwordEncoder.encode(userDto.getPassword()));
+        userDto.setPassword(new BCryptPasswordEncoder(12).encode(userDto.getPassword()));
         User user = UserMapper.toUser(userDto);
         user.setEnabled(false);
         user.setRole("USER");
