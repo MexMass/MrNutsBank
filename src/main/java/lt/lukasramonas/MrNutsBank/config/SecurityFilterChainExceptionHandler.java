@@ -24,6 +24,7 @@ public class SecurityFilterChainExceptionHandler extends OncePerRequestFilter {
         try{
             filterChain.doFilter(request, response);
         } catch (Exception ex) {
+            ex.printStackTrace();
             exceptionResolver.resolveException(request, response, null, ex);
         }
     }
