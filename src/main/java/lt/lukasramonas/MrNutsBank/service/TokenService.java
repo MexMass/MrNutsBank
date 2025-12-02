@@ -79,7 +79,7 @@ public class TokenService {
     private String generateRefreshToken(String username){
         RefreshToken newRefreshToken = new RefreshToken(
                 UUID.randomUUID().toString(),
-                new Date(System.currentTimeMillis() + 1000*60*1), // Refresh token expiry window set to 60 minutes
+                new Date(System.currentTimeMillis() + 1000*60*60), // Refresh token expiry window set to 60 minutes
                 userRepository.findByUsername(username).orElseThrow(() -> new UsernameNotFoundException("User not found with username " + username)));
         refreshTokenRepository.save(newRefreshToken);
         return newRefreshToken.getToken();
@@ -93,7 +93,7 @@ public class TokenService {
     public Map<String, String> refreshToken(String token){
         RefreshToken refreshToken = refreshTokenRepository.findByToken(token).orElseThrow(TokenNotFoundException::new);
         checkRefreshTokenExpired(refreshToken);
-        User user = userRepository.findById(refreshToken.getUser().getId()).orElseThrow(() -> new UserIDNotFoundException(refreshToken.getUser().getId()));
+        User user = refreshToken.getUser();
         String jwtToken = generateJwtToken(new CustomUserDetails(user));
         return Map.of("jwtToken", jwtToken, "refreshToken", generateRefreshToken(user.getUsername()));
     }
