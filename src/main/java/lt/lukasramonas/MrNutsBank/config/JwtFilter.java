@@ -4,7 +4,7 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import lt.lukasramonas.MrNutsBank.service.JwtService;
+import lt.lukasramonas.MrNutsBank.service.TokenService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -18,14 +18,14 @@ import java.io.IOException;
 public class JwtFilter extends OncePerRequestFilter {
 
     @Autowired
-    JwtService jwtService;
+    TokenService tokenService;
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
         String jwtHeader = request.getHeader("Authorization");
         if(jwtHeader != null && jwtHeader.startsWith("Bearer ") && SecurityContextHolder.getContext().getAuthentication() == null){
             String token = jwtHeader.substring(7);
-            UsernamePasswordAuthenticationToken authToken = jwtService.validateToken(token);
+            UsernamePasswordAuthenticationToken authToken = tokenService.validateToken(token);
             authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
             SecurityContextHolder.getContext().setAuthentication(authToken);
         }
