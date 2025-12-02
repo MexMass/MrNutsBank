@@ -9,9 +9,9 @@ import lt.lukasramonas.MrNutsBank.model.RefreshToken;
 import lt.lukasramonas.MrNutsBank.model.User;
 import lt.lukasramonas.MrNutsBank.repository.RefreshTokenRepository;
 import lt.lukasramonas.MrNutsBank.repository.UserRepository;
+import lt.lukasramonas.MrNutsBank.util.ShaUtils;
 import lt.lukasramonas.MrNutsBank.util.exceptions.RefreshTokenExpiredException;
 import lt.lukasramonas.MrNutsBank.util.exceptions.TokenNotFoundException;
-import lt.lukasramonas.MrNutsBank.util.exceptions.UserIDNotFoundException;
 import lt.lukasramonas.MrNutsBank.util.exceptions.UserNoRoleException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -77,12 +77,13 @@ public class TokenService {
     }
 
     private String generateRefreshToken(String username){
+        String token = UUID.randomUUID().toString();
         RefreshToken newRefreshToken = new RefreshToken(
-                UUID.randomUUID().toString(),
+                ShaUtils.bytesToHex(ShaUtils.digest(token.getBytes(), "SHA3-256")),
                 new Date(System.currentTimeMillis() + 1000*60*60), // Refresh token expiry window set to 60 minutes
                 userRepository.findByUsername(username).orElseThrow(() -> new UsernameNotFoundException("User not found with username " + username)));
         refreshTokenRepository.save(newRefreshToken);
-        return newRefreshToken.getToken();
+        return token;
     }
 
     private void checkRefreshTokenExpired(RefreshToken token){
@@ -91,7 +92,7 @@ public class TokenService {
     }
 
     public Map<String, String> refreshToken(String token){
-        RefreshToken refreshToken = refreshTokenRepository.findByToken(token).orElseThrow(TokenNotFoundException::new);
+        RefreshToken refreshToken = refreshTokenRepository.findByToken(ShaUtils.bytesToHex(ShaUtils.digest(token.getBytes(), "SHA3-256"))).orElseThrow(TokenNotFoundException::new);
         checkRefreshTokenExpired(refreshToken);
         User user = refreshToken.getUser();
         String jwtToken = generateJwtToken(new CustomUserDetails(user));
