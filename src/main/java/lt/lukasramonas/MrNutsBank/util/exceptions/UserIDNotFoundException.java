@@ -1,7 +1,7 @@
 package lt.lukasramonas.MrNutsBank.util.exceptions;
 
-public class UserIDNotFoundException extends RuntimeException {
-  public UserIDNotFoundException(Long id) {
-    super("User with ID " + id + " not found.");
+public class UserIdNotFoundException extends RuntimeException {
+  public UserIdNotFoundException(Long id) {
+    super("User with id " + id + " not found");
   }
 }
