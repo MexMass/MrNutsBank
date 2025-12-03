@@ -2,6 +2,7 @@ package lt.lukasramonas.MrNutsBank.controller;
 
 import jakarta.validation.Valid;
 import lt.lukasramonas.MrNutsBank.dto.RefreshTokenDto;
+import lt.lukasramonas.MrNutsBank.dto.ResponseDto;
 import lt.lukasramonas.MrNutsBank.dto.UserDto;
 import lt.lukasramonas.MrNutsBank.service.TokenService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,6 +16,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.Map;
+
 @RestController
 @RequestMapping("/api/v1/auth")
 public class AuthController {
@@ -26,19 +29,16 @@ public class AuthController {
     TokenService tokenService;
 
     @PostMapping("/login")
-    public ResponseEntity<Object> login(@RequestBody UserDto userDto){
-        try {
-            Authentication authentication = authenticationManager
-                    .authenticate(new UsernamePasswordAuthenticationToken(userDto.getUsername(), userDto.getPassword()));
-            return ResponseEntity.ok(tokenService.generateTokensForLogin(authentication));
-        } catch (Exception ex){
-            ex.printStackTrace();
-            return new ResponseEntity<>(ex.getMessage(),HttpStatus.FORBIDDEN);
-        }
+    public ResponseEntity<ResponseDto> login(@RequestBody UserDto userDto){
+        Authentication authentication = authenticationManager
+                .authenticate(new UsernamePasswordAuthenticationToken(userDto.getUsername(), userDto.getPassword()));
+        return ResponseEntity.ok(
+                new ResponseDto(200, tokenService.generateTokensForLogin(authentication)));
     }
 
     @PostMapping("/refresh")
-    public ResponseEntity<Object> refresh(@Valid @RequestBody RefreshTokenDto refreshTokenDto){
-        return ResponseEntity.ok(tokenService.refreshToken(refreshTokenDto.getRefreshToken()));
+    public ResponseEntity<ResponseDto> refresh(@Valid @RequestBody RefreshTokenDto refreshTokenDto){
+        return ResponseEntity.ok(
+                new ResponseDto(200, tokenService.refreshToken(refreshTokenDto.getRefreshToken())));
     }
 }
