@@ -11,7 +11,6 @@ import lt.lukasramonas.MrNutsBank.repository.RefreshTokenRepository;
 import lt.lukasramonas.MrNutsBank.repository.UserRepository;
 import lt.lukasramonas.MrNutsBank.util.ShaUtils;
 import lt.lukasramonas.MrNutsBank.util.exceptions.RefreshTokenExpiredException;
-import lt.lukasramonas.MrNutsBank.util.exceptions.TokenNotFoundException;
 import lt.lukasramonas.MrNutsBank.util.exceptions.UserNoRoleException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -39,7 +38,7 @@ public class TokenService {
     private RefreshTokenRepository refreshTokenRepository;
 
     // On login authentication generate both JWT token & refresh token
-    public Map<String, String> generateTokensForLogin(Authentication authentication){
+    public Map<String, Object> generateTokensForLogin(Authentication authentication){
         UserDetails userDetails = (UserDetails) authentication.getPrincipal();
         return Map.of("jwtToken", generateJwtToken(userDetails),"refreshToken", generateRefreshToken(userDetails.getUsername()));
     }
@@ -91,8 +90,8 @@ public class TokenService {
             throw new RefreshTokenExpiredException();
     }
 
-    public Map<String, String> refreshToken(String token){
-        RefreshToken refreshToken = refreshTokenRepository.findByToken(ShaUtils.bytesToHex(ShaUtils.digest(token.getBytes(), "SHA3-256"))).orElseThrow(TokenNotFoundException::new);
+    public Map<String, Object> refreshToken(String token){
+        RefreshToken refreshToken = refreshTokenRepository.findByToken(ShaUtils.bytesToHex(ShaUtils.digest(token.getBytes(), "SHA3-256"))).orElseThrow(RefreshTokenExpiredException::new);
         checkRefreshTokenExpired(refreshToken);
         User user = refreshToken.getUser();
         String jwtToken = generateJwtToken(new CustomUserDetails(user));
@@ -104,7 +103,6 @@ public class TokenService {
     }
 
     public void deleteRefreshToken(Long id){
-//        refreshTokenRepository.deleteByToken(ShaUtils.bytesToHex(ShaUtils.digest(refreshTokenDto.getRefreshToken().getBytes(), "SHA3-256")));
     refreshTokenRepository.deleteById(id);
     }
 }
