@@ -78,11 +78,11 @@ public class TokenService {
 
     private String generateRefreshToken(String username){
         String token = UUID.randomUUID().toString();
-        RefreshToken newRefreshToken = new RefreshToken(
-                ShaUtils.bytesToHex(ShaUtils.digest(token.getBytes(), "SHA3-256")),
+        RefreshToken refreshToken = new RefreshToken(
+                ShaUtils.bytesToHex(ShaUtils.digest(token.getBytes(), "SHA3-256")), // Hash token using SHA3-256
                 new Date(System.currentTimeMillis() + 1000*60*60), // Refresh token expiry window set to 60 minutes
                 userRepository.findByUsername(username).orElseThrow(() -> new UsernameNotFoundException("User not found with username " + username)));
-        refreshTokenRepository.save(newRefreshToken);
+        refreshTokenRepository.save(refreshToken);
         return token;
     }
 
@@ -97,5 +97,14 @@ public class TokenService {
         User user = refreshToken.getUser();
         String jwtToken = generateJwtToken(new CustomUserDetails(user));
         return Map.of("jwtToken", jwtToken, "refreshToken", generateRefreshToken(user.getUsername()));
+    }
+
+    public List<RefreshToken> getAllRefreshTokens(){
+        return refreshTokenRepository.findAll();
+    }
+
+    public void deleteRefreshToken(Long id){
+//        refreshTokenRepository.deleteByToken(ShaUtils.bytesToHex(ShaUtils.digest(refreshTokenDto.getRefreshToken().getBytes(), "SHA3-256")));
+    refreshTokenRepository.deleteById(id);
     }
 }
