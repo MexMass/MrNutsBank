@@ -1,7 +1,7 @@
 package lt.lukasramonas.MrNutsBank.util.exceptions;
 
-public class TokenNotFoundException extends RuntimeException {
-    public TokenNotFoundException() {
+public class RefreshTokenNotFoundException extends RuntimeException {
+    public RefreshTokenNotFoundException() {
         super("Refresh token invalid or is expired. Please login again.");
     }
 }
