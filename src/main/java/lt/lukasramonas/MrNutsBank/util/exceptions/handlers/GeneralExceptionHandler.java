@@ -1,5 +1,6 @@
 package lt.lukasramonas.MrNutsBank.util.exceptions.handlers;
 
+import lt.lukasramonas.MrNutsBank.dto.ResponseDto;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -11,8 +12,8 @@ import java.util.Map;
 @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
 public class GeneralExceptionHandler {
 
-    @ExceptionHandler(RuntimeException.class)
-    public Map<String,String> handleException(RuntimeException ex){
-        return Map.of("error", ex.getMessage());
+    @ExceptionHandler(Exception.class)
+    public ResponseDto handleException(Exception ex){
+        return new ResponseDto(500, Map.of("error", ex.getMessage(), "exception", ex.getClass()));
     }
 }
