@@ -12,6 +12,7 @@ import lt.lukasramonas.MrNutsBank.repository.UserRepository;
 import lt.lukasramonas.MrNutsBank.util.ShaUtils;
 import lt.lukasramonas.MrNutsBank.util.exceptions.RefreshTokenExpiredException;
 import lt.lukasramonas.MrNutsBank.util.exceptions.UserNoRoleException;
+import lt.lukasramonas.MrNutsBank.util.exceptions.UsernameNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -19,7 +20,6 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
 import javax.crypto.SecretKey;
@@ -80,7 +80,7 @@ public class TokenService {
         RefreshToken refreshToken = new RefreshToken(
                 ShaUtils.bytesToHex(ShaUtils.digest(token.getBytes(), "SHA3-256")), // Hash token using SHA3-256
                 new Date(System.currentTimeMillis() + 1000*60*60), // Refresh token expiry window set to 60 minutes
-                userRepository.findByUsername(username).orElseThrow(() -> new UsernameNotFoundException("User not found with username " + username)));
+                userRepository.findByUsername(username).orElseThrow(() -> new UsernameNotFoundException(username)));
         refreshTokenRepository.save(refreshToken);
         return token;
     }

@@ -3,10 +3,10 @@ package lt.lukasramonas.MrNutsBank.service;
 import lt.lukasramonas.MrNutsBank.model.CustomUserDetails;
 import lt.lukasramonas.MrNutsBank.model.User;
 import lt.lukasramonas.MrNutsBank.repository.UserRepository;
+import lt.lukasramonas.MrNutsBank.util.exceptions.UsernameNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
 @Service
