@@ -25,7 +25,7 @@ public class JwtFilter extends OncePerRequestFilter {
         String jwtHeader = request.getHeader("Authorization");
         if(jwtHeader != null && jwtHeader.startsWith("Bearer ") && SecurityContextHolder.getContext().getAuthentication() == null){
             String token = jwtHeader.substring(7);
-            UsernamePasswordAuthenticationToken authToken = tokenService.validateToken(token);
+            UsernamePasswordAuthenticationToken authToken = tokenService.validateJwtToken(token);
             authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
             SecurityContextHolder.getContext().setAuthentication(authToken);
         }

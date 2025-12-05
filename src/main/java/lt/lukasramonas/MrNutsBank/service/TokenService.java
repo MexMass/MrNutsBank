@@ -11,6 +11,7 @@ import lt.lukasramonas.MrNutsBank.repository.RefreshTokenRepository;
 import lt.lukasramonas.MrNutsBank.repository.UserRepository;
 import lt.lukasramonas.MrNutsBank.util.ShaUtils;
 import lt.lukasramonas.MrNutsBank.util.exceptions.RefreshTokenExpiredException;
+import lt.lukasramonas.MrNutsBank.util.exceptions.RefreshTokenNotFoundException;
 import lt.lukasramonas.MrNutsBank.util.exceptions.UserNoRoleException;
 import lt.lukasramonas.MrNutsBank.util.exceptions.UsernameNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -57,7 +58,7 @@ public class TokenService {
                 .signWith(getKey()).compact();
     }
 
-    public UsernamePasswordAuthenticationToken validateToken(String token) {
+    public UsernamePasswordAuthenticationToken validateJwtToken(String token) {
         Claims claims = extractAllClaims(token);
         return new UsernamePasswordAuthenticationToken(claims.getSubject(), null, List.of(new SimpleGrantedAuthority((String) claims.get("role"))));
     }
@@ -91,7 +92,7 @@ public class TokenService {
     }
 
     public Map<String, Object> refreshToken(String token){
-        RefreshToken refreshToken = refreshTokenRepository.findByToken(ShaUtils.bytesToHex(ShaUtils.digest(token.getBytes(), "SHA3-256"))).orElseThrow(RefreshTokenExpiredException::new);
+        RefreshToken refreshToken = refreshTokenRepository.findByToken(ShaUtils.bytesToHex(ShaUtils.digest(token.getBytes(), "SHA3-256"))).orElseThrow(RefreshTokenNotFoundException::new);
         checkRefreshTokenExpired(refreshToken);
         User user = refreshToken.getUser();
         String jwtToken = generateJwtToken(new CustomUserDetails(user));
