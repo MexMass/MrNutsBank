@@ -1,5 +1,7 @@
 package lt.lukasramonas.MrNutsBank.config;
 
+import lt.lukasramonas.MrNutsBank.config.filters.JwtFilter;
+import lt.lukasramonas.MrNutsBank.config.filters.SecurityFilterChainExceptionHandler;
 import lt.lukasramonas.MrNutsBank.service.CustomUserDetailsService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;

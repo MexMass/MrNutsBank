@@ -1,4 +1,4 @@
-package lt.lukasramonas.MrNutsBank.config;
+package lt.lukasramonas.MrNutsBank.config.filters;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
