@@ -4,7 +4,6 @@ import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
-import lt.lukasramonas.MrNutsBank.model.CustomUserDetails;
 import lt.lukasramonas.MrNutsBank.model.RefreshToken;
 import lt.lukasramonas.MrNutsBank.model.User;
 import lt.lukasramonas.MrNutsBank.repository.RefreshTokenRepository;
@@ -95,7 +94,7 @@ public class TokenService {
         RefreshToken refreshToken = refreshTokenRepository.findByToken(ShaUtils.bytesToHex(ShaUtils.digest(token.getBytes(), "SHA3-256"))).orElseThrow(RefreshTokenNotFoundException::new);
         checkRefreshTokenExpired(refreshToken);
         User user = refreshToken.getUser();
-        String jwtToken = generateJwtToken(new CustomUserDetails(user));
+        String jwtToken = generateJwtToken(user);
         return Map.of("jwtToken", jwtToken, "refreshToken", generateRefreshToken(user.getUsername()));
     }
 

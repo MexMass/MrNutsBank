@@ -3,7 +3,6 @@ package lt.lukasramonas.MrNutsBank.service;
 import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.MalformedJwtException;
 import io.jsonwebtoken.security.SignatureException;
-import lt.lukasramonas.MrNutsBank.model.CustomUserDetails;
 import lt.lukasramonas.MrNutsBank.model.RefreshToken;
 import lt.lukasramonas.MrNutsBank.model.User;
 import lt.lukasramonas.MrNutsBank.repository.RefreshTokenRepository;
@@ -56,7 +55,7 @@ class TokenServiceTest {
     @Test
     void generateTokensForLogin_whenAuthenticationIsPresent_shouldReturnValidTokens() {
         User user = getValidUser();
-        TestingAuthenticationToken authentication = new TestingAuthenticationToken(new CustomUserDetails(user), user.getPassword());
+        TestingAuthenticationToken authentication = new TestingAuthenticationToken(user, user.getPassword());
 
         when(userRepository.findByUsername(user.getUsername())).thenReturn(Optional.of(user));
 
