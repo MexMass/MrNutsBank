@@ -1,4 +1,4 @@
-package lt.lukasramonas.MrNutsBank.util;
+package lt.lukasramonas.MrNutsBank.util.exceptions.handlers;
 
 import lt.lukasramonas.MrNutsBank.dto.ResponseDto;
 import org.springframework.core.annotation.Order;
