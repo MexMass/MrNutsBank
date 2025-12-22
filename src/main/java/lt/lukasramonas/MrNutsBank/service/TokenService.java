@@ -28,8 +28,14 @@ import java.util.*;
 @Service
 public class TokenService {
 
-    @Value("${mrnutsbanks.jwtSecret}")
+    @Value("${jwtSecret}")
     private String jwtSecret;
+
+    @Value("${jwt.expiryMinutes}")
+    private int jwtExpiryMinutes;
+
+    @Value("${refreshToken.expiryMinutes}")
+    private int refreshTokenExpiryMinutes;
 
     @Autowired
     private UserRepository userRepository;
@@ -53,7 +59,7 @@ public class TokenService {
                 .claims(claims)
                 .subject(userDetails.getUsername())
                 .issuedAt(new Date(System.currentTimeMillis()))
-                .expiration(new Date(System.currentTimeMillis() + 1000*60*3))
+                .expiration(new Date(System.currentTimeMillis() + 1000L *60* jwtExpiryMinutes)) // JWT token expiry window set to 3 minutes
                 .signWith(getKey()).compact();
     }
 
@@ -79,7 +85,7 @@ public class TokenService {
         String token = UUID.randomUUID().toString();
         RefreshToken refreshToken = new RefreshToken(
                 ShaUtils.bytesToHex(ShaUtils.digest(token.getBytes(), "SHA3-256")), // Hash token using SHA3-256
-                new Date(System.currentTimeMillis() + 1000*60*60), // Refresh token expiry window set to 60 minutes
+                new Date(System.currentTimeMillis() + 1000L * 60 * refreshTokenExpiryMinutes), // Refresh token expiry window set to 2 hours
                 userRepository.findByUsername(username).orElseThrow(() -> new UsernameNotFoundException(username)));
         refreshTokenRepository.save(refreshToken);
         return token;
