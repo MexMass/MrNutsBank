@@ -20,20 +20,20 @@ public class OAuth2AuthenticationSuccessHandler extends SimpleUrlAuthenticationS
     @Autowired
     TokenService tokenService;
 
-    @Value("${frontend.url}")
+    @Value("${custom.frontend.url}")
     String targetUrl;
 
-    @Value("${jwt.expiryMinutes}")
+    @Value("${custom.jwt.expiryMinutes}")
     private int jwtExpiryMinutes;
 
-    @Value("${refreshToken.expiryMinutes}")
+    @Value("${custom.refreshToken.expiryMinutes}")
     private int refreshTokenExpiryMinutes;
 
     @Override
     public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response, Authentication authentication) throws IOException, ServletException {
         Map<String, Object> tokens = tokenService.generateTokensForLogin(authentication);
 
-            WebUtils.deleteCookie(request, response, "JSESSIONID");
+        WebUtils.deleteCookie(request, response, "JSESSIONID");
         WebUtils.addCookie(response, "jwtToken", (String) tokens.get("jwtToken"), jwtExpiryMinutes);
         WebUtils.addCookie(response, "refreshToken", (String) tokens.get("refreshToken"), refreshTokenExpiryMinutes);
 

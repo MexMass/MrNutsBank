@@ -28,13 +28,13 @@ import java.util.*;
 @Service
 public class TokenService {
 
-    @Value("${jwtSecret}")
+    @Value("${custom.jwt.Secret}")
     private String jwtSecret;
 
-    @Value("${jwt.expiryMinutes}")
+    @Value("${custom.jwt.expiryMinutes}")
     private int jwtExpiryMinutes;
 
-    @Value("${refreshToken.expiryMinutes}")
+    @Value("${custom.refreshToken.expiryMinutes}")
     private int refreshTokenExpiryMinutes;
 
     @Autowired
