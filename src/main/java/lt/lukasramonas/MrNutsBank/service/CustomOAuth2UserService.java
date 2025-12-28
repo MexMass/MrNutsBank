@@ -70,10 +70,8 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
         }
         userDto.setEmail(customAbstractOAuth2UserInfo.getEmail());
 
-        userDto.setEnabled(true);
-
 //        userDto.setImageUrl(customAbstractOAuth2UserInfo.getImageUrl()); // FUTURE IMPLEMENTATION
 
-        return UserMapper.toDto(userService.register(userDto));
+        return UserMapper.toDto(userService.register(userDto, true));
     }
 }
