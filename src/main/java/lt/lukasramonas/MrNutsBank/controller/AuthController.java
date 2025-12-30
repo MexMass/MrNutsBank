@@ -38,6 +38,25 @@ public class AuthController {
     @Value("${custom.refreshToken.expiryMinutes}")
     private int refreshTokenExpiryMinutes;
 
+    /**
+     *
+     * @param userDto UserDto in request body
+     * @return 200 OK with jwtToken & refreshToken in response body
+     */
+    @PostMapping("/login")
+    public ResponseEntity<ResponseDto> login(@RequestBody UserDto userDto){
+        Authentication authentication = authenticationManager
+                .authenticate(new UsernamePasswordAuthenticationToken(userDto.getUsername(), userDto.getPassword()));
+        return ResponseEntity.ok(
+                new ResponseDto(200, tokenService.generateTokensForLogin(authentication)));
+    }
+
+    /**
+     *
+     * @param userDto UserDto in request body
+     * @param response HttpServletResponse
+     * @return 200 OK with jwtToken & refreshToken httpOnly cookies
+     */
     @PostMapping("/login/browser")
     public ResponseEntity<Void> login(@RequestBody UserDto userDto, HttpServletResponse response){
         Authentication authentication = authenticationManager
@@ -52,6 +71,23 @@ public class AuthController {
         return ResponseEntity.ok().build();
     }
 
+    /**
+     *
+     * @param refreshTokenDto RefreshTokenDto in request body
+     * @return 200 OK with jwtToken & refreshToken in response body
+     */
+    @PostMapping("/refresh")
+    public ResponseEntity<ResponseDto> refresh(@Valid @RequestBody RefreshTokenDto refreshTokenDto){
+        return ResponseEntity.ok(
+                new ResponseDto(200, tokenService.refreshToken(refreshTokenDto.getRefreshToken())));
+    }
+
+    /**
+     *
+     * @param request HttpServletRequest with refreshToken as cookie
+     * @param response HttpServletResponse
+     * @return 200 OK with jwtToken & refreshToken httpOnly cookies
+     */
     @PostMapping("/refresh/browser")
     public ResponseEntity<Void> refresh(HttpServletRequest request, HttpServletResponse response){
 
@@ -65,20 +101,5 @@ public class AuthController {
         WebUtils.addCookie(response, "refreshToken", (String) tokens.get("refreshToken"), refreshTokenExpiryMinutes);
 
         return ResponseEntity.ok().build();
-    }
-
-    @PostMapping("/login")
-    public ResponseEntity<ResponseDto> login(@RequestBody UserDto userDto){
-        Authentication authentication = authenticationManager
-                .authenticate(new UsernamePasswordAuthenticationToken(userDto.getUsername(), userDto.getPassword()));
-        return ResponseEntity.ok(
-                new ResponseDto(200, tokenService.generateTokensForLogin(authentication)));
-    }
-
-
-    @PostMapping("/refresh")
-    public ResponseEntity<ResponseDto> refresh(@Valid @RequestBody RefreshTokenDto refreshTokenDto){
-        return ResponseEntity.ok(
-                new ResponseDto(200, tokenService.refreshToken(refreshTokenDto.getRefreshToken())));
     }
 }
