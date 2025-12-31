@@ -40,12 +40,8 @@ public class AuthService {
     public void loginBrowser(UserDto userDto, HttpServletResponse response){
         Authentication authentication = authenticationManager
                 .authenticate(new UsernamePasswordAuthenticationToken(userDto.getUsername(), userDto.getPassword()));
-
         Map<String, Object> tokens = tokenService.generateTokensForLogin(authentication);
-
-        WebUtils.deleteCookie(response, "JSESSIONID");
-        WebUtils.addCookie(response, "jwtToken", (String) tokens.get("jwtToken"), jwtExpiryMinutes);
-        WebUtils.addCookie(response, "refreshToken", (String) tokens.get("refreshToken"), refreshTokenExpiryMinutes);
+        doResponseCookies(response, tokens);
     }
 
     public ResponseDto refresh(RefreshTokenDto refreshTokenDto){
@@ -53,11 +49,12 @@ public class AuthService {
     }
 
     public void refreshBrowser(HttpServletRequest request, HttpServletResponse response){
-
         Cookie refreshToken = WebUtils.getCookie(request, "refreshToken").get();
-
         Map<String, Object> tokens = tokenService.refreshToken(refreshToken.getValue());
+        doResponseCookies(response, tokens);
+    }
 
+    private void doResponseCookies(HttpServletResponse response, Map<String, Object> tokens){
         WebUtils.deleteCookie(response, "JSESSIONID");
         WebUtils.deleteCookie(response, "jwtToken");
         WebUtils.addCookie(response, "jwtToken", (String) tokens.get("jwtToken"), jwtExpiryMinutes);
