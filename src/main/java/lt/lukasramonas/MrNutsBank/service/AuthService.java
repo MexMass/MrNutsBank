@@ -53,7 +53,7 @@ public class AuthService {
     }
 
     /**
-     * Remove SessionID & previous jwtToken
+     * Remove SessionID & previous jwtToken.
      * Add jwtToken & refreshToken as cookies to response
      * @param response HttpServletResponse
      * @param tokens Map with jwtToken & refreshToken
