@@ -3,10 +3,11 @@ package lt.lukasramonas.MrNutsBank.service;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import lt.lukasramonas.MrNutsBank.dto.LoginDto;
 import lt.lukasramonas.MrNutsBank.dto.RefreshTokenDto;
 import lt.lukasramonas.MrNutsBank.dto.ResponseDto;
-import lt.lukasramonas.MrNutsBank.dto.UserDto;
 import lt.lukasramonas.MrNutsBank.util.WebUtils;
+import lt.lukasramonas.MrNutsBank.util.exceptions.RefreshTokenNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -31,15 +32,14 @@ public class AuthService {
     @Value("${custom.refreshToken.expiryMinutes}")
     private int refreshTokenExpiryMinutes;
 
-    public ResponseDto login(UserDto userDto){
+    public ResponseDto login(LoginDto loginDto){
         Authentication authentication = authenticationManager
-                .authenticate(new UsernamePasswordAuthenticationToken(userDto.getUsername(), userDto.getPassword()));
+                .authenticate(new UsernamePasswordAuthenticationToken(loginDto.getEmailOrUsername(), loginDto.getPassword()));
         return new ResponseDto(200, tokenService.generateTokensForLogin(authentication));
     }
 
-    public void loginBrowser(UserDto userDto, HttpServletResponse response){
-        Authentication authentication = authenticationManager
-                .authenticate(new UsernamePasswordAuthenticationToken(userDto.getUsername(), userDto.getPassword()));
+    public void loginBrowser(LoginDto loginDto, HttpServletResponse response){
+         Authentication authentication = authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(loginDto.getEmailOrUsername(), loginDto.getPassword()));
         doResponseCookies(response, tokenService.generateTokensForLogin(authentication));
     }
 
@@ -48,7 +48,7 @@ public class AuthService {
     }
 
     public void refreshBrowser(HttpServletRequest request, HttpServletResponse response){
-        Cookie refreshToken = WebUtils.getCookie(request, "refreshToken").get();
+        Cookie refreshToken = WebUtils.getCookie(request, "refreshToken").orElseThrow(RefreshTokenNotFoundException::new);
         doResponseCookies(response, tokenService.refreshToken(refreshToken.getValue()));
     }
 

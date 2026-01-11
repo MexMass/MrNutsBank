@@ -3,9 +3,9 @@ package lt.lukasramonas.MrNutsBank.controller;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
+import lt.lukasramonas.MrNutsBank.dto.LoginDto;
 import lt.lukasramonas.MrNutsBank.dto.RefreshTokenDto;
 import lt.lukasramonas.MrNutsBank.dto.ResponseDto;
-import lt.lukasramonas.MrNutsBank.dto.UserDto;
 import lt.lukasramonas.MrNutsBank.service.AuthService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -23,23 +23,23 @@ public class AuthController {
 
     /**
      *
-     * @param userDto UserDto in request body
+     * @param loginDto LoginDto in request body
      * @return 200 OK with jwtToken & refreshToken in response body
      */
     @PostMapping("/login")
-    public ResponseEntity<ResponseDto> login(@RequestBody UserDto userDto){
-        return ResponseEntity.ok(authService.login(userDto));
+    public ResponseEntity<ResponseDto> login(@Valid @RequestBody LoginDto loginDto){
+        return ResponseEntity.ok(authService.login(loginDto));
     }
 
     /**
      *
-     * @param userDto UserDto in request body
+     * @param loginDto LoginDto in request body
      * @param response HttpServletResponse
      * @return 200 OK with jwtToken & refreshToken httpOnly cookies
      */
     @PostMapping("/login/browser")
-    public ResponseEntity<Void> loginBrowser(@RequestBody UserDto userDto, HttpServletResponse response){
-        authService.loginBrowser(userDto, response);
+    public ResponseEntity<Void> loginBrowser(@Valid @RequestBody LoginDto loginDto, HttpServletResponse response){
+        authService.loginBrowser(loginDto, response);
         return ResponseEntity.ok().build();
     }
 
