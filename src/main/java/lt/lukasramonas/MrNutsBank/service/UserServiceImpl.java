@@ -40,12 +40,20 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public UserDto findByUsername(String username) {
-        return UserMapper.toDto(userRepository.findByUsername(username).orElseThrow(() -> new UsernameNotFoundException(username)));
+        User user = userRepository.findByUsername(username).orElse(null);
+        if(user != null)
+            return UserMapper.toDto(user);
+        else
+            return null;
     }
 
     @Override
     public UserDto findByEmail(String email) {
-        return UserMapper.toDto(userRepository.findByEmail(email).orElseThrow(() -> new EmailNotFoundException(email)));
+        User user = userRepository.findByEmail(email).orElse(null);
+        if(user != null)
+            return UserMapper.toDto(user);
+        else
+            return null;
     }
 
     @Override
