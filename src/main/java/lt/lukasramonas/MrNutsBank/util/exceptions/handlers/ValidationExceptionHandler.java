@@ -1,6 +1,7 @@
 package lt.lukasramonas.MrNutsBank.util.exceptions.handlers;
 
 import lt.lukasramonas.MrNutsBank.dto.ResponseDto;
+import lt.lukasramonas.MrNutsBank.util.exceptions.UsernameBadFormatException;
 import org.springframework.core.annotation.Order;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
@@ -40,5 +41,11 @@ public class ValidationExceptionHandler {
         else if (ex.getMessage().contains("users_email_key"))
             errors.put("email", "Email already exists");
         return new ResponseDto(400, errors);
+    }
+
+    // Custom username exception
+    @ExceptionHandler(UsernameBadFormatException.class)
+    public ResponseDto handleUsernameBadFormat(UsernameBadFormatException ex){
+        return new ResponseDto(400, Map.of("username", ex.getMessage()));
     }
 }
