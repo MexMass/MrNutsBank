@@ -1,0 +1,1 @@
+ALTER TABLE refresh_token RENAME expiryDate TO expiry_date;

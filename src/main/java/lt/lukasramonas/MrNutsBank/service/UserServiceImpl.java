@@ -3,45 +3,57 @@ package lt.lukasramonas.MrNutsBank.service;
 import lt.lukasramonas.MrNutsBank.dto.UserDto;
 import lt.lukasramonas.MrNutsBank.model.User;
 import lt.lukasramonas.MrNutsBank.repository.UserRepository;
+import lt.lukasramonas.MrNutsBank.util.UserMapper;
+import lt.lukasramonas.MrNutsBank.util.ValidationUtil;
+import lt.lukasramonas.MrNutsBank.util.exceptions.UserIdNotFoundException;
+import lt.lukasramonas.MrNutsBank.util.exceptions.UsernameBadFormatException;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Optional;
 
-public class UserServiceImpl implements UserService{
+@Service
+public class UserServiceImpl implements UserService {
 
     @Autowired
     private UserRepository userRepository;
 
     @Override
-    public User register(UserDto userDto){
-
-        User user = new User(
-                userDto.getName(),
-                userDto.getUsername(),
-                userDto.getPassword(),
-                userDto.getEmail());
-
-        try {
-            return userRepository.save(user);
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
+    public void register(UserDto userDto){
+        userDto.setPassword(new BCryptPasswordEncoder(12).encode(userDto.getPassword()));
+        User user = UserMapper.toUser(userDto);
+        user.setEnabled(false);
+        user.setRole("USER");
+        userRepository.save(user);
     }
 
     @Override
-    public List<User> findAll() {
-        return userRepository.findAll();
+    public List<UserDto> findAll() {
+        return userRepository.findAll().stream().map(UserMapper::toDto).toList();
     }
 
     @Override
-    public Optional<User> findById(Long id) {
-        return userRepository.findById(id);
+    public UserDto findById(Long id) {
+        return UserMapper.toDto(userRepository.findById(id).orElseThrow(() -> new UserIdNotFoundException(id)));
     }
 
     @Override
-    public Optional<User> findByUsername(String username) {
-        return userRepository.findByUsername(username);
+    public UserDto findByUsername(String username) {
+        User user = userRepository.findByUsername(username).orElse(null);
+        if(user != null)
+            return UserMapper.toDto(user);
+        else
+            return null;
+    }
+
+    @Override
+    public UserDto findByEmail(String email) {
+        User user = userRepository.findByEmail(email).orElse(null);
+        if(user != null)
+            return UserMapper.toDto(user);
+        else
+            return null;
     }
 
     @Override
