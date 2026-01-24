@@ -4,6 +4,7 @@ import jakarta.transaction.Transactional;
 import lt.lukasramonas.MrNutsBank.model.EmailVerification;
 import lt.lukasramonas.MrNutsBank.model.User;
 import lt.lukasramonas.MrNutsBank.repository.EmailVerificationRepository;
+import lt.lukasramonas.MrNutsBank.util.exceptions.EmailVerificationNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.SimpleMailMessage;
@@ -45,14 +46,8 @@ public class EmailServiceImpl implements EmailService {
     }
 
     @Override
-    public void resendVerificationEmail(User user){
-        delete(findVerificationByUserId(user.getId()));
-        sendVerificationEmail(user);
-    }
-
-    @Override
     public EmailVerification findVerificationByUserId(Long id){
-        return emailVerificationRepository.findByUserId(id).orElse(null);
+        return emailVerificationRepository.findByUserId(id).orElseThrow(EmailVerificationNotFoundException::new);
     }
 
     @Override
