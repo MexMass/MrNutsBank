@@ -13,6 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.util.Date;
 import java.util.List;
 import java.util.Objects;
 
@@ -46,9 +47,12 @@ public class UserServiceImpl implements UserService {
         EmailVerification emailVerification = emailService.findVerificationByUserId(user.getId());
 
         if(Objects.equals(emailVerification.getCode(), verifyEmailDto.getCode())) {
+
+            if(emailVerification.getExpiryDate().before(new Date(System.currentTimeMillis())))
+                throw new EmailVerificationExpiredException();
+
             user.setEnabled(true);
             userRepository.save(user);
-            emailService.delete(emailVerification);
         } else throw new InvalidEmailCodeException();
     }
 
@@ -61,7 +65,7 @@ public class UserServiceImpl implements UserService {
         if(user.isEnabled())
             throw new UserAlreadyEnabledException();
 
-        emailService.resendVerificationEmail(user);
+        emailService.sendVerificationEmail(user);
     }
 
     @Override
