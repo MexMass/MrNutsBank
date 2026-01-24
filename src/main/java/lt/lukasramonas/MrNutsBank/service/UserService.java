@@ -7,6 +7,7 @@ import java.util.List;
 interface UserService {
     UserDto register(UserDto userDto, boolean enabled);
     void verifyEmail(VerifyEmailDto verifyEmailDto);
+    void resendVerificationEmail(String emailOrUsername);
     List<UserDto> findAll();
     UserDto findById(Long id);
     UserDto findByUsername(String username);

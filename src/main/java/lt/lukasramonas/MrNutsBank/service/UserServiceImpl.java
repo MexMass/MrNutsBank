@@ -3,6 +3,7 @@ package lt.lukasramonas.MrNutsBank.service;
 import jakarta.transaction.Transactional;
 import lt.lukasramonas.MrNutsBank.dto.UserDto;
 import lt.lukasramonas.MrNutsBank.dto.VerifyEmailDto;
+import lt.lukasramonas.MrNutsBank.model.EmailVerification;
 import lt.lukasramonas.MrNutsBank.model.User;
 import lt.lukasramonas.MrNutsBank.repository.UserRepository;
 import lt.lukasramonas.MrNutsBank.util.UserMapper;
@@ -34,22 +35,33 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    @Transactional
     public void verifyEmail(VerifyEmailDto verifyEmailDto) {
-        String emailOrUsername = verifyEmailDto.getEmailOrUsername();
 
-        User user;
-        if(ValidationUtil.validEmail(emailOrUsername))
-            user = userRepository.findByEmail(emailOrUsername).orElseThrow(() -> new EmailNotFoundException(emailOrUsername));
-        else
-            user = userRepository.findByUsername(emailOrUsername).orElseThrow(() -> new UsernameNotFoundException(emailOrUsername));
+        User user = findByEmailOrUsername(verifyEmailDto.getEmailOrUsername());
 
         if(user.isEnabled())
             throw new UserAlreadyEnabledException();
 
-        if(Objects.equals(emailService.findVerificationByUserId(user.getId()).getCode(), verifyEmailDto.getCode())) {
+        EmailVerification emailVerification = emailService.findVerificationByUserId(user.getId());
+
+        if(Objects.equals(emailVerification.getCode(), verifyEmailDto.getCode())) {
             user.setEnabled(true);
             userRepository.save(user);
+            emailService.delete(emailVerification);
         } else throw new InvalidEmailCodeException();
+    }
+
+    @Override
+    @Transactional
+    public void resendVerificationEmail(String emailOrUsername){
+
+        User user = findByEmailOrUsername(emailOrUsername);
+
+        if(user.isEnabled())
+            throw new UserAlreadyEnabledException();
+
+        emailService.resendVerificationEmail(user);
     }
 
     @Override
@@ -83,5 +95,16 @@ public class UserServiceImpl implements UserService {
     @Override
     public void delete(Long id) {
         userRepository.deleteById(id);
+    }
+
+    private User findByEmailOrUsername(String emailOrUsername){
+        User user;
+
+        if(ValidationUtil.validEmail(emailOrUsername))
+            user = userRepository.findByEmail(emailOrUsername).orElseThrow(() -> new EmailNotFoundException(emailOrUsername));
+        else
+            user = userRepository.findByUsername(emailOrUsername).orElseThrow(() -> new UsernameNotFoundException(emailOrUsername));
+
+        return user;
     }
 }
