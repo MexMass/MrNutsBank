@@ -1,23 +1,28 @@
 package lt.lukasramonas.MrNutsBank.service;
 
+import jakarta.transaction.Transactional;
 import lt.lukasramonas.MrNutsBank.dto.UserDto;
+import lt.lukasramonas.MrNutsBank.dto.VerifyEmailDto;
 import lt.lukasramonas.MrNutsBank.model.User;
 import lt.lukasramonas.MrNutsBank.repository.UserRepository;
 import lt.lukasramonas.MrNutsBank.util.UserMapper;
 import lt.lukasramonas.MrNutsBank.util.ValidationUtil;
-import lt.lukasramonas.MrNutsBank.util.exceptions.UserIdNotFoundException;
-import lt.lukasramonas.MrNutsBank.util.exceptions.UsernameBadFormatException;
+import lt.lukasramonas.MrNutsBank.util.exceptions.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Objects;
 
 @Service
 public class UserServiceImpl implements UserService {
 
     @Autowired
     private UserRepository userRepository;
+
+    @Autowired
+    private EmailService emailService;
 
     @Override
     public void register(UserDto userDto){
@@ -26,6 +31,25 @@ public class UserServiceImpl implements UserService {
         user.setEnabled(false);
         user.setRole("USER");
         userRepository.save(user);
+    }
+
+    @Override
+    public void verifyEmail(VerifyEmailDto verifyEmailDto) {
+        String emailOrUsername = verifyEmailDto.getEmailOrUsername();
+
+        User user;
+        if(ValidationUtil.validEmail(emailOrUsername))
+            user = userRepository.findByEmail(emailOrUsername).orElseThrow(() -> new EmailNotFoundException(emailOrUsername));
+        else
+            user = userRepository.findByUsername(emailOrUsername).orElseThrow(() -> new UsernameNotFoundException(emailOrUsername));
+
+        if(user.isEnabled())
+            throw new UserAlreadyEnabledException();
+
+        if(Objects.equals(emailService.findVerificationByUserId(user.getId()).getCode(), verifyEmailDto.getCode())) {
+            user.setEnabled(true);
+            userRepository.save(user);
+        } else throw new InvalidEmailCodeException();
     }
 
     @Override
