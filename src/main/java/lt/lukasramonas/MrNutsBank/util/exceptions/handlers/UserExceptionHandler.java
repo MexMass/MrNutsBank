@@ -1,10 +1,7 @@
 package lt.lukasramonas.MrNutsBank.util.exceptions.handlers;
 
 import lt.lukasramonas.MrNutsBank.dto.ResponseDto;
-import lt.lukasramonas.MrNutsBank.util.exceptions.EmailNotFoundException;
-import lt.lukasramonas.MrNutsBank.util.exceptions.UserIdNotFoundException;
-import lt.lukasramonas.MrNutsBank.util.exceptions.UserNoRoleException;
-import lt.lukasramonas.MrNutsBank.util.exceptions.UsernameNotFoundException;
+import lt.lukasramonas.MrNutsBank.util.exceptions.*;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -24,7 +21,16 @@ public class UserExceptionHandler {
             EmailNotFoundException.class
     })
     public ResponseDto handleUserInfoNotFound(RuntimeException ex){
-        return new ResponseDto(403 , Map.of("error", ex.getMessage()));
+        return new ResponseDto(400 , Map.of("error", ex.getMessage()));
+    }
+
+    @ExceptionHandler({
+            InvalidEmailCodeException.class,
+            UserAlreadyEnabledException.class,
+            EmailVerificationExpiredException.class
+    })
+    public ResponseDto handleBadEmailRequest(RuntimeException ex){
+        return new ResponseDto(400, Map.of("error", ex.getMessage()));
     }
 
     @ExceptionHandler(UserNoRoleException.class)
