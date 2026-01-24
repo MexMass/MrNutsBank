@@ -26,7 +26,8 @@ public class UserExceptionHandler {
 
     @ExceptionHandler({
             InvalidEmailCodeException.class,
-            UserAlreadyEnabledException.class
+            UserAlreadyEnabledException.class,
+            EmailVerificationExpiredException.class
     })
     public ResponseDto handleBadEmailRequest(RuntimeException ex){
         return new ResponseDto(400, Map.of("error", ex.getMessage()));
