@@ -45,7 +45,18 @@ public class EmailServiceImpl implements EmailService {
     }
 
     @Override
+    public void resendVerificationEmail(User user){
+        delete(findVerificationByUserId(user.getId()));
+        sendVerificationEmail(user);
+    }
+
+    @Override
     public EmailVerification findVerificationByUserId(Long id){
         return emailVerificationRepository.findByUserId(id).orElse(null);
+    }
+
+    @Override
+    public void delete(EmailVerification emailVerification){
+        emailVerificationRepository.delete(emailVerification);
     }
 }
