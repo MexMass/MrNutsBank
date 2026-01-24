@@ -29,7 +29,7 @@ public class AuthExceptionHandler {
 
     @ExceptionHandler(DisabledException.class)
     public ResponseDto handleDisabledUser(DisabledException ex){
-        return new ResponseDto(403, Map.of("error", ex.getMessage()));
+        return new ResponseDto(403, Map.of("error", ex.getMessage() + ". Please confirm email."));
     }
 
     @ExceptionHandler(ExpiredJwtException.class)
