@@ -5,5 +5,5 @@ import lt.lukasramonas.MrNutsBank.model.User;
 
 public interface EmailService {
     void sendVerificationEmail(User user);
-    public EmailVerification findByUserId(Long id);
+    EmailVerification findVerificationByUserId(Long id);
 }
