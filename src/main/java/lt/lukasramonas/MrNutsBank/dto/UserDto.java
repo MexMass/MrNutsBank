@@ -1,8 +1,11 @@
 package lt.lukasramonas.MrNutsBank.dto;
 
-import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.*;
+import lt.lukasramonas.MrNutsBank.util.ValidationUtil;
 
 public class UserDto {
+
+    private Long id;
 
     @NotBlank(message = "Name is mandatory")
     @Size(min = 6, max = 32)
@@ -18,6 +21,16 @@ public class UserDto {
     private String email;
 
     private String bio;
+    private boolean enabled;
+    private String role;
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
 
     public String getName() {
         return name;
@@ -49,5 +62,21 @@ public class UserDto {
 
     public void setBio(String bio) {
         this.bio = bio;
+    }
+
+    public boolean isEnabled() {
+        return enabled;
+    }
+
+    public void setEnabled(boolean enabled) {
+        this.enabled = enabled;
+    }
+
+    public String getRole() {
+        return role;
+    }
+
+    public void setRole(String role) {
+        this.role = role;
     }
 }
