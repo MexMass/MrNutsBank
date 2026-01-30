@@ -17,7 +17,6 @@ public class UserExceptionHandler {
 
     @ExceptionHandler({
             UserIdNotFoundException.class,
-            UsernameNotFoundException.class,
             EmailNotFoundException.class
     })
     public ResponseDto handleUserInfoNotFound(RuntimeException ex){
