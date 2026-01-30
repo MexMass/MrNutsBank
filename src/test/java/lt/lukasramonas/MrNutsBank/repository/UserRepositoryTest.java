@@ -36,8 +36,13 @@ class UserRepositoryTest {
     @Autowired
     UserRepository userRepository;
 
-    private User createValidUser(){
-        return new User("John Pork", "porker11", "porkpass22$", "john.pork@gmail.com");
+    private User createValidUser(int count){
+        return new User(
+                "John Pork" + count,
+                "porkpass" + count,
+                "john.pork" + count + "@gmail.com",
+                true,
+                "USER");
     }
 
     private void assertUsersEqual(User user1, User user2){
@@ -54,7 +59,7 @@ class UserRepositoryTest {
 
     @Test
     public void save_ShouldReturn_SavedUser(){
-        User user = new User("John Pork", "porker11", "porkpass22$", "john.pork@gmail.com");
+        User user = createValidUser(1);
 
         User savedUser = userRepository.save(user);
 
@@ -63,11 +68,11 @@ class UserRepositoryTest {
     }
 
     @Test
-    public void findAll_ShouldReturnAllSavedUsers(){
-        User user1 = new User("John Pork", "porker11", "porkpass22$", "john.pork@gmail.com");
-        User user2 = new User("Marvin Moose", "marvin912", "marvinpass4", "marvin.moose@gmail.com");
-        User user3 = new User("Crispin Crow", "crispy4", "crispCrow991", "crispy.crow@gmail.com");
-        Set<String> expected = Set.of(user1.getUsername(), user2.getUsername(), user3.getUsername());
+    public void findAll_ShouldReturn_AllSavedUsers(){
+        User user1 = createValidUser(1);
+        User user2 = createValidUser(2);
+        User user3 = createValidUser(3);
+        Set<String> expected = Set.of(user1.getEmail(), user2.getEmail(), user3.getEmail());
 
         userRepository.saveAll(List.of(user1,user2,user3));
         Set<String> savedEmails = userRepository.findAll()
@@ -82,20 +87,8 @@ class UserRepositoryTest {
     }
 
     @Test
-    public void findByUsername_ShouldReturnUser(){
-        User user = createValidUser();
-
-        userRepository.save(user);
-
-        User savedUser = userRepository.findByUsername(user.getUsername()).orElseGet(() -> null);
-
-        assertNotNull(savedUser);
-        assertUsersEqual(user, savedUser);
-    }
-
-    @Test
-    public void findByEmail_ShouldReturnUser(){
-        User user = createValidUser();
+    public void findByEmail_ShouldReturn_User(){
+        User user = createValidUser(1);
 
         userRepository.save(user);
 
@@ -106,51 +99,35 @@ class UserRepositoryTest {
     }
 
     @Test
-    public void save_NullNameShouldThrow_DataIntegrityViolationException(){
-        User user = createValidUser();
+    public void save_NullName_ShouldThrow_DataIntegrityViolationException(){
+        User user = createValidUser(1);
         user.setName(null);
 
         assertThrows(DataIntegrityViolationException.class,() -> userRepository.save(user));
     }
 
-    @Test
-    public void save_NullUsernameShouldThrow_DataIntegrityViolationException(){
-        User user = createValidUser();
-        user.setUsername(null);
-
-        assertThrows(DataIntegrityViolationException.class,() -> userRepository.save(user));
-    }
 
     @Test
-    public void save_NullPasswordShouldThrow_DataIntegrityViolationException(){
-        User user = createValidUser();
+    public void save_NullPassword_ShouldThrow_DataIntegrityViolationException(){
+        User user = createValidUser(1);
         user.setPassword(null);
 
         assertThrows(DataIntegrityViolationException.class,() -> userRepository.save(user));
     }
 
     @Test
-    public void save_NullEmailShouldThrow_DataIntegrityViolationException(){
-        User user = createValidUser();
+    public void save_NullEmail_ShouldThrow_DataIntegrityViolationException(){
+        User user = createValidUser(1);
         user.setEmail(null);
 
         assertThrows(DataIntegrityViolationException.class,() -> userRepository.save(user));
     }
 
     @Test
-    public void save_NonUniqueUsernameShouldThrow_DataIntegrityViolationException(){
-        User user1 = new User("Bob", "bobbyUsername", "bobbyPass", "bob@gmail.com");
-        User user2 = new User("Fred", "bobbyUsername", "fredPass", "fred@gmail.com");
-
-        userRepository.save(user1);
-
-        assertThrows(DataIntegrityViolationException.class,() -> userRepository.save(user2));
-    }
-
-    @Test
-    public void save_NonUniqueEmailShouldThrow_DataIntegrityViolationException(){
-        User user1 = new User("Bob", "bobbyUsername", "bobbyPass", "bob@gmail.com");
-        User user2 = new User("Louis", "louisUsername", "fredPass", "bob@gmail.com");
+    public void save_NonUniqueEmail_ShouldThrow_DataIntegrityViolationException(){
+        User user1 = createValidUser(1);
+        User user2 = createValidUser(2);
+        user2.setEmail(user1.getEmail());
 
         userRepository.save(user1);
 

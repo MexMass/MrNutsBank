@@ -18,5 +18,4 @@ public class CustomUserDetailsService implements UserDetailsService {
     public UserDetails loadUserByUsername(String email){
         return userRepository.findByEmail(email).orElseThrow(() -> new BadCredentialsException("Bad credentials"));
     }
-
 }
