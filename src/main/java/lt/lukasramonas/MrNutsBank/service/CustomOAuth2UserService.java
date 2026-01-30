@@ -32,8 +32,6 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
         if(customAbstractOAuth2UserInfo.getEmail() == null)
             throw new OAuth0ProviderNoEmailException(clientRegistrationId);
 
-        UserDto userDto = null;
-
         // If email exists in db -> log in, otherwise -> register new user
 
         User user = userService.findByEmail(customAbstractOAuth2UserInfo.getEmail());
@@ -43,26 +41,10 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
         else return registerNewOAuthUser(customAbstractOAuth2UserInfo);
     }
 
-    private UserDto registerNewOAuthUser(OAuth2UserRequest oAuth2UserRequest, CustomAbstractOAuth2UserInfo customAbstractOAuth2UserInfo) {
+    private User registerNewOAuthUser(CustomAbstractOAuth2UserInfo customAbstractOAuth2UserInfo) {
         UserDto userDto = new UserDto();
         userDto.setName(customAbstractOAuth2UserInfo.getName());
 
-        boolean exist = true;
-        String newUsername = "";
-
-        // Create username from email (adding number 0 - 100 at the end)
-        // Check if new created username exists, if exists recreate
-        while(exist){
-            newUsername = customAbstractOAuth2UserInfo.getEmail().split("@")[0]
-                    + new Random().nextInt(100);
-
-            try {
-                userService.findByUsername(newUsername);
-            } catch (UsernameNotFoundException ignore){
-                userDto.setUsername(newUsername);
-                exist = false;
-            }
-        }
         userDto.setEmail(customAbstractOAuth2UserInfo.getEmail());
 
 //        userDto.setImageUrl(customAbstractOAuth2UserInfo.getImageUrl()); // FUTURE IMPLEMENTATION
