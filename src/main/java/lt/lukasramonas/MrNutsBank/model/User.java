@@ -18,7 +18,6 @@ public class User implements UserDetails {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     private String name;
-    private String username;
     private String password;
     private String email;
     private String bio;
@@ -29,9 +28,8 @@ public class User implements UserDetails {
     public User() {
     }
 
-    public User(String name, String username, String password, String email, boolean enabled, String role) {
+    public User(String name, String password, String email, boolean enabled, String role) {
         this.name = name;
-        this.username = username;
         this.password = password;
         this.email = email;
         this.enabled = enabled;
@@ -54,14 +52,6 @@ public class User implements UserDetails {
         this.name = name;
     }
 
-    public String getUsername() {
-        return username;
-    }
-
-    public void setUsername(String username) {
-        this.username = username;
-    }
-
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
         return List.of(new SimpleGrantedAuthority(role));
@@ -69,6 +59,11 @@ public class User implements UserDetails {
 
     public String getPassword() {
         return password;
+    }
+
+    @Override
+    public String getUsername() {
+        return email;
     }
 
     public void setPassword(String password) {
@@ -112,7 +107,6 @@ public class User implements UserDetails {
         return "User{" +
                 "id=" + id +
                 ", name='" + name + '\'' +
-                ", username='" + username + '\'' +
                 ", password='" + password + '\'' +
                 ", email='" + email + '\'' +
                 ", bio='" + bio + '\'' +

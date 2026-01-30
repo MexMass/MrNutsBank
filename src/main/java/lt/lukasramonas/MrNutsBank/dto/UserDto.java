@@ -8,10 +8,6 @@ public class UserDto {
     @Size(min = 6, max = 32)
     private String name;
 
-    @NotBlank(message = "Username is mandatory")
-    @Size(min = 6, max = 36)
-    private String username;
-
     @NotBlank(message = "Password is mandatory")
     @Size(min = 8, max = 36)
     private String password;
@@ -29,14 +25,6 @@ public class UserDto {
 
     public void setName(String name) {
         this.name = name;
-    }
-
-    public String getUsername() {
-        return username;
-    }
-
-    public void setUsername(String username) {
-        this.username = username;
     }
 
     public String getPassword() {
