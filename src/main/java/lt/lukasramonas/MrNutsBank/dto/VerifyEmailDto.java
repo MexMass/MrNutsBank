@@ -5,17 +5,17 @@ import jakarta.validation.constraints.NotBlank;
 public class VerifyEmailDto {
 
     @NotBlank(message = "Email or username is mandatory")
-    private String emailOrUsername;
+    private String email;
 
     @NotBlank(message = "Code is mandatory")
     private String code;
 
-    public String getEmailOrUsername() {
-        return emailOrUsername;
+    public String getEmail() {
+        return email;
     }
 
-    public void setEmailOrUsername(String emailOrUsername) {
-        this.emailOrUsername = emailOrUsername;
+    public void setEmail(String email) {
+        this.email = email;
     }
 
     public String getCode() {
