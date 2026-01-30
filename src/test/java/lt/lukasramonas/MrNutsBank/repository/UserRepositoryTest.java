@@ -42,7 +42,6 @@ class UserRepositoryTest {
 
     private void assertUsersEqual(User user1, User user2){
         assertEquals(user1.getName(), user2.getName());
-        assertEquals(user1.getUsername(),user2.getUsername());
         assertEquals(user1.getPassword(),user2.getPassword());
         assertEquals(user1.getEmail(),user2.getEmail());
     }
@@ -71,14 +70,14 @@ class UserRepositoryTest {
         Set<String> expected = Set.of(user1.getUsername(), user2.getUsername(), user3.getUsername());
 
         userRepository.saveAll(List.of(user1,user2,user3));
-        Set<String> savedUsernames = userRepository.findAll()
+        Set<String> savedEmails = userRepository.findAll()
         .stream()
-        .map(User::getUsername)
+        .map(User::getEmail)
         .collect(Collectors.toSet());
 
-        assertEquals(3,savedUsernames.size());
+        assertEquals(3,savedEmails.size());
 
-        assertEquals(expected,savedUsernames);
+        assertEquals(expected,savedEmails);
 
     }
 

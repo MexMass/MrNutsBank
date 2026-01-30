@@ -3,8 +3,8 @@ package lt.lukasramonas.MrNutsBank.repository;
 import lt.lukasramonas.MrNutsBank.model.RefreshToken;
 import lt.lukasramonas.MrNutsBank.model.User;
 import lt.lukasramonas.MrNutsBank.util.ShaUtils;
+import lt.lukasramonas.MrNutsBank.util.exceptions.EmailNotFoundException;
 import lt.lukasramonas.MrNutsBank.util.exceptions.RefreshTokenNotFoundException;
-import lt.lukasramonas.MrNutsBank.util.exceptions.UsernameNotFoundException;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
@@ -42,17 +42,16 @@ class RefreshTokenRepositoryTest {
     @Autowired
     UserRepository userRepository;
 
-    private RefreshToken generateRefreshToken(String username){
+    private RefreshToken generateRefreshToken(String email){
         return new RefreshToken(
                 ShaUtils.bytesToHex(ShaUtils.digest(UUID.randomUUID().toString().getBytes(), "SHA3-256")), // Hash token using SHA3-256
                 new Date(System.currentTimeMillis() + 1000*60*60), // Refresh token expiry window set to 60 minutes
-                userRepository.findByUsername(username).orElseThrow(() -> new UsernameNotFoundException(username)));
+                userRepository.findByEmail(email).orElseThrow(() -> new EmailNotFoundException(email)));
     }
 
     private User saveValidUser(int count){
         return userRepository.save(new User(
                 "John Pork" + count,
-                "porker" + count,
                 "porkpass" + count,
                 "john.pork" + count + "@gmail.com",
                 true,
@@ -73,7 +72,7 @@ class RefreshTokenRepositoryTest {
 
     @Test
     void findByToken_shouldReturn_savedRefreshToken() {
-        RefreshToken token = generateRefreshToken(saveValidUser(1).getUsername());
+        RefreshToken token = generateRefreshToken(saveValidUser(1).getEmail());
         refreshTokenRepository.save(token);
 
         assertTokensEqual(token, refreshTokenRepository.findByToken(token.getToken()).orElseThrow(RefreshTokenNotFoundException::new));
@@ -82,9 +81,9 @@ class RefreshTokenRepositoryTest {
     @Test
     void getAllRefreshTokens_shouldReturn_savedRefreshTokens() {
         refreshTokenRepository.saveAll(List.of(
-                generateRefreshToken(saveValidUser(1).getUsername()),
-                generateRefreshToken(saveValidUser(2).getUsername()),
-                generateRefreshToken(saveValidUser(3).getUsername())
+                generateRefreshToken(saveValidUser(1).getEmail()),
+                generateRefreshToken(saveValidUser(2).getEmail()),
+                generateRefreshToken(saveValidUser(3).getEmail())
                 ));
 
         assertEquals(3, refreshTokenRepository.findAll().size());
@@ -92,7 +91,7 @@ class RefreshTokenRepositoryTest {
 
     @Test
     void deleteRefreshToken_shouldDelete_savedRefreshToken(){
-        RefreshToken refreshToken = generateRefreshToken(saveValidUser(1).getUsername());
+        RefreshToken refreshToken = generateRefreshToken(saveValidUser(1).getEmail());
         refreshTokenRepository.save(refreshToken);
 
         refreshTokenRepository.deleteById(refreshToken.getId());
