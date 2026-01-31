@@ -5,7 +5,9 @@ import lt.lukasramonas.MrNutsBank.dto.PasswordResetDto;
 import lt.lukasramonas.MrNutsBank.dto.UserDto;
 import lt.lukasramonas.MrNutsBank.dto.VerifyEmailDto;
 import lt.lukasramonas.MrNutsBank.model.CodeEmail;
+import lt.lukasramonas.MrNutsBank.model.OldPassword;
 import lt.lukasramonas.MrNutsBank.model.User;
+import lt.lukasramonas.MrNutsBank.repository.OldPasswordRepository;
 import lt.lukasramonas.MrNutsBank.repository.UserRepository;
 import lt.lukasramonas.MrNutsBank.util.Enum.CodeEmailType;
 import lt.lukasramonas.MrNutsBank.util.UserMapper;
@@ -28,17 +30,26 @@ public class UserServiceImpl implements UserService {
     @Autowired
     private EmailService emailService;
 
+    @Autowired
+    OldPasswordRepository oldPasswordRepository;
+
     @Override
     @Transactional
     public User register(UserDto userDto, boolean enabled) {
 
+        String password = null;
+
         if(userDto.getPassword() != null)
-            userDto.setPassword(new BCryptPasswordEncoder(12).encode(userDto.getPassword()));
+             password = new BCryptPasswordEncoder(12).encode(userDto.getPassword());
+
+        userDto.setPassword(password);
 
         userDto.setEnabled(enabled);
         userDto.setRole("USER");
 
         User user = userRepository.save(UserMapper.toUser(userDto));
+
+        oldPasswordRepository.save(new OldPassword(password, user));
 
         if(!enabled)
             emailService.sendVerificationEmail(user);
@@ -107,9 +118,22 @@ public class UserServiceImpl implements UserService {
         if(codeEmail == null || !passwordResetDto.getCode().equals(codeEmail.getCode()))
             throw new InvalidEmailCodeException();
 
-        user.setPassword(new BCryptPasswordEncoder(12).encode(passwordResetDto.getPassword()));
+        if(codeEmail.getExpiryDate().before(new Date(System.currentTimeMillis())))
+            throw new CodeEmailExpiredException();
 
-        userRepository.save(user);
+        BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder(12);
+
+        String password = passwordEncoder.encode(passwordResetDto.getPassword());
+
+        oldPasswordRepository.findAllByUserId(user.getId())
+                        .forEach(oldPassword -> {
+                            if(passwordEncoder.matches(passwordResetDto.getPassword(), oldPassword.getPassword()))
+                                throw new UsedOldPasswordException();
+                        });
+
+        user.setPassword(password);
+
+        oldPasswordRepository.save(new OldPassword(password, userRepository.save(user)));
 
         emailService.delete(codeEmail);
     }
