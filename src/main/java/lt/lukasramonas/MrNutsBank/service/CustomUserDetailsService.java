@@ -1,7 +1,6 @@
 package lt.lukasramonas.MrNutsBank.service;
 
 import lt.lukasramonas.MrNutsBank.repository.UserRepository;
-import lt.lukasramonas.MrNutsBank.util.ValidationUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.userdetails.UserDetails;
