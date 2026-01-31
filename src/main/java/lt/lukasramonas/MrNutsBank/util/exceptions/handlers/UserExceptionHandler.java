@@ -33,6 +33,11 @@ public class UserExceptionHandler {
         return new ResponseDto(400, Map.of("error", ex.getMessage()));
     }
 
+    @ExceptionHandler(UsedOldPasswordException.class)
+    public ResponseDto handleUsedOldPassword(UsedOldPasswordException ex){
+        return new ResponseDto(400, Map.of("password", ex.getMessage()));
+    }
+
     @ExceptionHandler(UserNoRoleException.class)
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
     public ResponseDto handleUserHasNoRole(UserNoRoleException ex){
