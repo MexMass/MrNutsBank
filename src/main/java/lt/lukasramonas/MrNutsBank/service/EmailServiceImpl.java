@@ -19,7 +19,10 @@ import java.util.UUID;
 public class EmailServiceImpl implements EmailService {
 
     @Value("${custom.email.verify.expiryMinutes}")
-    private int emailVerifyExpiry;
+    private int verifyEmailExpiry;
+
+    @Value("${custom.email.passwordReset.expiryMinutes}")
+    private int passwordResetEmailExpiry;
 
     @Value("${spring.mail.username}")
     private String mainEmail;
@@ -33,7 +36,7 @@ public class EmailServiceImpl implements EmailService {
     @Override
     public void sendVerificationEmail(User user){
         String token = UUID.randomUUID().toString().substring(0, 6);
-        CodeEmail codeEmail = new CodeEmail(token, new Date(System.currentTimeMillis() + 1000L * 60 * emailVerifyExpiry), user, CodeEmailType.EMAIL_VERIFY);
+        CodeEmail codeEmail = new CodeEmail(token, new Date(System.currentTimeMillis() + 1000L * 60 * verifyEmailExpiry), user, CodeEmailType.EMAIL_VERIFY);
         codeEmailRepository.save(codeEmail);
 
         SimpleMailMessage message = new SimpleMailMessage();
@@ -48,7 +51,7 @@ public class EmailServiceImpl implements EmailService {
     @Override
     public void sendForgotPasswordEmail(User user) {
         String token = UUID.randomUUID().toString().substring(0, 6);
-        CodeEmail codeEmail = new CodeEmail(token, new Date(System.currentTimeMillis() + 1000L * 60 * emailVerifyExpiry), user, CodeEmailType.PASSWORD_RESET);
+        CodeEmail codeEmail = new CodeEmail(token, new Date(System.currentTimeMillis() + 1000L * 60 * passwordResetEmailExpiry), user, CodeEmailType.PASSWORD_RESET);
         codeEmailRepository.save(codeEmail);
 
         SimpleMailMessage message = new SimpleMailMessage();
