@@ -34,12 +34,12 @@ public class AuthService {
 
     public ResponseDto login(LoginDto loginDto){
         Authentication authentication = authenticationManager
-                .authenticate(new UsernamePasswordAuthenticationToken(loginDto.getEmailOrUsername(), loginDto.getPassword()));
+                .authenticate(new UsernamePasswordAuthenticationToken(loginDto.getEmail(), loginDto.getPassword()));
         return new ResponseDto(200, tokenService.generateTokensForLogin(authentication));
     }
 
     public void loginBrowser(LoginDto loginDto, HttpServletResponse response){
-         Authentication authentication = authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(loginDto.getEmailOrUsername(), loginDto.getPassword()));
+         Authentication authentication = authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(loginDto.getEmail(), loginDto.getPassword()));
         doResponseCookies(response, tokenService.generateTokensForLogin(authentication));
     }
 

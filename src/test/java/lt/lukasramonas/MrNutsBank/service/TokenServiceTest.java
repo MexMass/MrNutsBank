@@ -45,7 +45,6 @@ class TokenServiceTest {
     private User getValidUser(){
         return new User(
                 "John Pork",
-                "porker",
                 "porkpass",
                 "john.pork@gmail.com",
                 true,
@@ -57,7 +56,7 @@ class TokenServiceTest {
         User user = getValidUser();
         TestingAuthenticationToken authentication = new TestingAuthenticationToken(user, user.getPassword());
 
-        when(userRepository.findByUsername(user.getUsername())).thenReturn(Optional.of(user));
+        when(userRepository.findByEmail(user.getEmail())).thenReturn(Optional.of(user));
 
         Map<String, Object> tokens = tokenService.generateTokensForLogin(authentication);
 
@@ -105,7 +104,7 @@ class TokenServiceTest {
         User user = getValidUser();
         String refreshToken = "9ab9c720-5ee1-4b37-a824-602998f7d29e";
 
-        when(userRepository.findByUsername(user.getUsername())).thenReturn(Optional.of(user));
+        when(userRepository.findByEmail(user.getEmail())).thenReturn(Optional.of(user));
         when(refreshTokenRepository.findByToken(ShaUtils.bytesToHex(ShaUtils.digest(refreshToken.getBytes(), "SHA3-256")))).thenReturn(
                 Optional.of(new RefreshToken(refreshToken, new Date(System.currentTimeMillis() + 1000*60*60), getValidUser())));
 

@@ -7,7 +7,6 @@ import lt.lukasramonas.MrNutsBank.model.EmailVerification;
 import lt.lukasramonas.MrNutsBank.model.User;
 import lt.lukasramonas.MrNutsBank.repository.UserRepository;
 import lt.lukasramonas.MrNutsBank.util.UserMapper;
-import lt.lukasramonas.MrNutsBank.util.ValidationUtil;
 import lt.lukasramonas.MrNutsBank.util.exceptions.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -27,19 +26,28 @@ public class UserServiceImpl implements UserService {
     private EmailService emailService;
 
     @Override
-    public void register(UserDto userDto){
-        userDto.setPassword(new BCryptPasswordEncoder(12).encode(userDto.getPassword()));
-        User user = UserMapper.toUser(userDto);
-        user.setEnabled(false);
-        user.setRole("USER");
-        userRepository.save(user);
+    @Transactional
+    public User register(UserDto userDto, boolean enabled) {
+
+        if(userDto.getPassword() != null)
+            userDto.setPassword(new BCryptPasswordEncoder(12).encode(userDto.getPassword()));
+
+        userDto.setEnabled(enabled);
+        userDto.setRole("USER");
+
+        User user = userRepository.save(UserMapper.toUser(userDto));
+
+        if(!enabled)
+            emailService.sendVerificationEmail(user);
+
+        return user;
     }
 
     @Override
     @Transactional
     public void verifyEmail(VerifyEmailDto verifyEmailDto) {
 
-        User user = findByEmailOrUsername(verifyEmailDto.getEmailOrUsername());
+        User user = findByEmail(verifyEmailDto.getEmail());
 
         if(user.isEnabled())
             throw new UserAlreadyEnabledException();
@@ -58,9 +66,9 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional
-    public void resendVerificationEmail(String emailOrUsername){
+    public void resendVerificationEmail(String email){
 
-        User user = findByEmailOrUsername(emailOrUsername);
+        User user = findByEmail(email);
 
         if(user.isEnabled())
             throw new UserAlreadyEnabledException();
@@ -79,36 +87,12 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public UserDto findByUsername(String username) {
-        User user = userRepository.findByUsername(username).orElse(null);
-        if(user != null)
-            return UserMapper.toDto(user);
-        else
-            return null;
-    }
-
-    @Override
-    public UserDto findByEmail(String email) {
-        User user = userRepository.findByEmail(email).orElse(null);
-        if(user != null)
-            return UserMapper.toDto(user);
-        else
-            return null;
+    public User findByEmail(String email) {
+        return userRepository.findByEmail(email).orElse(null);
     }
 
     @Override
     public void delete(Long id) {
         userRepository.deleteById(id);
-    }
-
-    private User findByEmailOrUsername(String emailOrUsername){
-        User user;
-
-        if(ValidationUtil.validEmail(emailOrUsername))
-            user = userRepository.findByEmail(emailOrUsername).orElseThrow(() -> new EmailNotFoundException(emailOrUsername));
-        else
-            user = userRepository.findByUsername(emailOrUsername).orElseThrow(() -> new UsernameNotFoundException(emailOrUsername));
-
-        return user;
     }
 }

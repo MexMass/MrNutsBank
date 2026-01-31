@@ -4,14 +4,14 @@ import jakarta.validation.constraints.NotBlank;
 
 public class LoginDto {
 
-    @NotBlank(message = "Email or username is mandatory")
-    private String emailOrUsername;
+    @NotBlank(message = "Email is mandatory")
+    private String email;
 
     @NotBlank(message = "Password is mandatory")
     private String password;
 
-    public String getEmailOrUsername() {
-        return emailOrUsername;
+    public String getEmail() {
+        return email;
     }
 
     public String getPassword() {
