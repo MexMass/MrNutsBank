@@ -1,10 +1,10 @@
 package lt.lukasramonas.MrNutsBank.service;
 
 import jakarta.transaction.Transactional;
-import lt.lukasramonas.MrNutsBank.model.EmailVerification;
+import lt.lukasramonas.MrNutsBank.model.CodeEmail;
 import lt.lukasramonas.MrNutsBank.model.User;
-import lt.lukasramonas.MrNutsBank.repository.EmailVerificationRepository;
-import lt.lukasramonas.MrNutsBank.util.exceptions.EmailVerificationNotFoundException;
+import lt.lukasramonas.MrNutsBank.repository.CodeEmailRepository;
+import lt.lukasramonas.MrNutsBank.util.Enum.CodeEmailType;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.SimpleMailMessage;
@@ -28,13 +28,13 @@ public class EmailServiceImpl implements EmailService {
     private JavaMailSender mailSender;
 
     @Autowired
-    EmailVerificationRepository emailVerificationRepository;
+    CodeEmailRepository codeEmailRepository;
 
     @Override
     public void sendVerificationEmail(User user){
         String token = UUID.randomUUID().toString().substring(0, 6);
-        EmailVerification emailVerification = new EmailVerification(token, new Date(System.currentTimeMillis() + 1000L * 60 * emailVerifyExpiry), user);
-        emailVerificationRepository.save(emailVerification);
+        CodeEmail codeEmail = new CodeEmail(token, new Date(System.currentTimeMillis() + 1000L * 60 * emailVerifyExpiry), user, CodeEmailType.EMAIL_VERIFY);
+        codeEmailRepository.save(codeEmail);
 
         SimpleMailMessage message = new SimpleMailMessage();
         message.setFrom(mainEmail);
@@ -46,12 +46,27 @@ public class EmailServiceImpl implements EmailService {
     }
 
     @Override
-    public EmailVerification findVerificationByUserId(Long id){
-        return emailVerificationRepository.findByUserId(id).orElseThrow(EmailVerificationNotFoundException::new);
+    public void sendForgotPasswordEmail(User user) {
+        String token = UUID.randomUUID().toString().substring(0, 6);
+        CodeEmail codeEmail = new CodeEmail(token, new Date(System.currentTimeMillis() + 1000L * 60 * emailVerifyExpiry), user, CodeEmailType.PASSWORD_RESET);
+        codeEmailRepository.save(codeEmail);
+
+        SimpleMailMessage message = new SimpleMailMessage();
+        message.setFrom(mainEmail);
+        message.setTo(user.getEmail());
+        message.setSubject("MrNutsBank - Reset your password");
+        message.setText("Use the following code to reset your password in MrNutsBank: " + token);
+
+        mailSender.send(message);
     }
 
     @Override
-    public void delete(EmailVerification emailVerification){
-        emailVerificationRepository.delete(emailVerification);
+    public CodeEmail findByUserIdAndType(Long id, CodeEmailType type){
+        return codeEmailRepository.findByUserIdAndType(id, type).orElse(null);
+    }
+
+    @Override
+    public void delete(CodeEmail emailVerification){
+        codeEmailRepository.delete(emailVerification);
     }
 }
