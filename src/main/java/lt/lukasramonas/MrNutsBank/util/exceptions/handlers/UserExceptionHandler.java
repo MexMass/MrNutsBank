@@ -26,10 +26,16 @@ public class UserExceptionHandler {
     @ExceptionHandler({
             InvalidEmailCodeException.class,
             UserAlreadyEnabledException.class,
-            EmailVerificationExpiredException.class
+            CodeEmailExpiredException.class,
+            CodeEmailNotFoundException.class
     })
     public ResponseDto handleBadEmailRequest(RuntimeException ex){
         return new ResponseDto(400, Map.of("error", ex.getMessage()));
+    }
+
+    @ExceptionHandler(UsedOldPasswordException.class)
+    public ResponseDto handleUsedOldPassword(UsedOldPasswordException ex){
+        return new ResponseDto(400, Map.of("password", ex.getMessage()));
     }
 
     @ExceptionHandler(UserNoRoleException.class)

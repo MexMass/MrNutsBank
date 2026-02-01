@@ -1,14 +1,19 @@
 package lt.lukasramonas.MrNutsBank.service;
 
 import jakarta.transaction.Transactional;
+import lt.lukasramonas.MrNutsBank.dto.PasswordResetDto;
 import lt.lukasramonas.MrNutsBank.dto.UserDto;
 import lt.lukasramonas.MrNutsBank.dto.VerifyEmailDto;
-import lt.lukasramonas.MrNutsBank.model.EmailVerification;
+import lt.lukasramonas.MrNutsBank.model.CodeEmail;
+import lt.lukasramonas.MrNutsBank.model.OldPassword;
 import lt.lukasramonas.MrNutsBank.model.User;
+import lt.lukasramonas.MrNutsBank.repository.OldPasswordRepository;
 import lt.lukasramonas.MrNutsBank.repository.UserRepository;
+import lt.lukasramonas.MrNutsBank.util.Enum.CodeEmailType;
 import lt.lukasramonas.MrNutsBank.util.UserMapper;
 import lt.lukasramonas.MrNutsBank.util.exceptions.*;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -25,17 +30,26 @@ public class UserServiceImpl implements UserService {
     @Autowired
     private EmailService emailService;
 
+    @Autowired
+    OldPasswordRepository oldPasswordRepository;
+
     @Override
     @Transactional
     public User register(UserDto userDto, boolean enabled) {
 
+        String password = null;
+
         if(userDto.getPassword() != null)
-            userDto.setPassword(new BCryptPasswordEncoder(12).encode(userDto.getPassword()));
+             password = new BCryptPasswordEncoder(12).encode(userDto.getPassword());
+
+        userDto.setPassword(password);
 
         userDto.setEnabled(enabled);
         userDto.setRole("USER");
 
         User user = userRepository.save(UserMapper.toUser(userDto));
+
+        oldPasswordRepository.save(new OldPassword(password, user));
 
         if(!enabled)
             emailService.sendVerificationEmail(user);
@@ -52,12 +66,12 @@ public class UserServiceImpl implements UserService {
         if(user.isEnabled())
             throw new UserAlreadyEnabledException();
 
-        EmailVerification emailVerification = emailService.findVerificationByUserId(user.getId());
+        CodeEmail codeEmail = emailService.findByUserIdAndType(user.getId(), CodeEmailType.EMAIL_VERIFY);
 
-        if(Objects.equals(emailVerification.getCode(), verifyEmailDto.getCode())) {
+        if(Objects.equals(codeEmail.getCode(), verifyEmailDto.getCode())) {
 
-            if(emailVerification.getExpiryDate().before(new Date(System.currentTimeMillis())))
-                throw new EmailVerificationExpiredException();
+            if(codeEmail.getExpiryDate().before(new Date(System.currentTimeMillis())))
+                throw new CodeEmailExpiredException();
 
             user.setEnabled(true);
             userRepository.save(user);
@@ -77,6 +91,54 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    public void forgotPassword(String email){
+
+        User user = findByEmail(email);
+
+        if(user == null)
+            throw new EmailNotFoundException(email);
+
+        if(!user.isEnabled())
+            throw new DisabledException("User is disabled");
+
+        emailService.sendForgotPasswordEmail(user);
+    }
+
+    @Override
+    @Transactional
+    public void resetPassword(PasswordResetDto passwordResetDto) {
+
+        User user = findByEmail(passwordResetDto.getEmail());
+
+        if(user == null)
+            throw new EmailNotFoundException(passwordResetDto.getEmail());
+
+        CodeEmail codeEmail = emailService.findByUserIdAndType(user.getId(), CodeEmailType.PASSWORD_RESET);
+
+        if(codeEmail == null || !passwordResetDto.getCode().equals(codeEmail.getCode()))
+            throw new InvalidEmailCodeException();
+
+        if(codeEmail.getExpiryDate().before(new Date(System.currentTimeMillis())))
+            throw new CodeEmailExpiredException();
+
+        BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder(12);
+
+        String password = passwordEncoder.encode(passwordResetDto.getPassword());
+
+        oldPasswordRepository.findAllByUserId(user.getId())
+                        .forEach(oldPassword -> {
+                            if(passwordEncoder.matches(passwordResetDto.getPassword(), oldPassword.getPassword()))
+                                throw new UsedOldPasswordException();
+                        });
+
+        user.setPassword(password);
+
+        oldPasswordRepository.save(new OldPassword(password, userRepository.save(user)));
+
+        emailService.delete(codeEmail);
+    }
+
+    @Override
     public List<UserDto> findAll() {
         return userRepository.findAll().stream().map(UserMapper::toDto).toList();
     }
@@ -90,6 +152,7 @@ public class UserServiceImpl implements UserService {
     public User findByEmail(String email) {
         return userRepository.findByEmail(email).orElse(null);
     }
+
 
     @Override
     public void delete(Long id) {
