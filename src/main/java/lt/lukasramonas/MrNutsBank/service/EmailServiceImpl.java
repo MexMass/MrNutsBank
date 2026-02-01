@@ -24,43 +24,32 @@ public class EmailServiceImpl implements EmailService {
     @Value("${custom.email.passwordReset.expiryMinutes}")
     private int passwordResetEmailExpiry;
 
-    @Value("${spring.mail.username}")
-    private String mainEmail;
+    private void sendCodeEmail(User user, int expiryMinutes, CodeEmailType type, String subject, String body){
 
-    @Autowired
-    private JavaMailSender mailSender;
+        if(user == null)
+            throw new IllegalArgumentException("User not present. Cannot send reset password email");
 
-    @Autowired
-    CodeEmailRepository codeEmailRepository;
-
-    @Override
-    public void sendVerificationEmail(User user){
-        String token = UUID.randomUUID().toString().substring(0, 6);
-        CodeEmail codeEmail = new CodeEmail(token, new Date(System.currentTimeMillis() + 1000L * 60 * verifyEmailExpiry), user, CodeEmailType.EMAIL_VERIFY);
+        String code = UUID.randomUUID().toString().substring(0, 6);
+        CodeEmail codeEmail = new CodeEmail(code, new Date(System.currentTimeMillis() + 1000L * 60 * expiryMinutes), user, type);
         codeEmailRepository.save(codeEmail);
 
         SimpleMailMessage message = new SimpleMailMessage();
         message.setFrom(mainEmail);
         message.setTo(user.getEmail());
-        message.setSubject("MrNutsBank - Verify your email");
-        message.setText("Use the following code to verify your email address in MrNutsBank: " + token);
+        message.setSubject(subject);
+        message.setText(body);
 
         mailSender.send(message);
     }
 
     @Override
+    public void sendVerificationEmail(User user){
+        sendCodeEmail(user, verifyEmailExpiry, CodeEmailType.EMAIL_VERIFY, "MrNutsBank - Verify your email", "Use the following code to verify your email address in MrNutsBank: ");
+    }
+
+    @Override
     public void sendForgotPasswordEmail(User user) {
-        String token = UUID.randomUUID().toString().substring(0, 6);
-        CodeEmail codeEmail = new CodeEmail(token, new Date(System.currentTimeMillis() + 1000L * 60 * passwordResetEmailExpiry), user, CodeEmailType.PASSWORD_RESET);
-        codeEmailRepository.save(codeEmail);
-
-        SimpleMailMessage message = new SimpleMailMessage();
-        message.setFrom(mainEmail);
-        message.setTo(user.getEmail());
-        message.setSubject("MrNutsBank - Reset your password");
-        message.setText("Use the following code to reset your password in MrNutsBank: " + token);
-
-        mailSender.send(message);
+        sendCodeEmail(user, passwordResetEmailExpiry, CodeEmailType.PASSWORD_RESET, "MrNutsBank - Reset your password", "Use the following code to reset your password in MrNutsBank: ");
     }
 
     @Override
