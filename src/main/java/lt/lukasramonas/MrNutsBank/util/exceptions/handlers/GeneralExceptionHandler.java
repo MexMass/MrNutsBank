@@ -18,6 +18,12 @@ public class GeneralExceptionHandler {
         return new ResponseDto(500, Map.of("error", ex.getMessage(), "exception", ex.getClass()));
     }
 
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseDto handleIllegalArgumentException(IllegalArgumentException ex){
+        return new ResponseDto(400, Map.of("error", ex.getMessage()));
+    }
+
     // Handle empty body submitted in request
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     @ExceptionHandler(HttpMessageNotReadableException.class)
