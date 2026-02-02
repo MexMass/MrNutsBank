@@ -7,7 +7,6 @@ import lt.lukasramonas.MrNutsBank.dto.LoginDto;
 import lt.lukasramonas.MrNutsBank.dto.RefreshTokenDto;
 import lt.lukasramonas.MrNutsBank.dto.ResponseDto;
 import lt.lukasramonas.MrNutsBank.service.AuthService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -18,8 +17,11 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/v1/auth")
 public class AuthController {
 
-    @Autowired
-    AuthService authService;
+    private final AuthService authService;
+
+    public AuthController(AuthService authService) {
+        this.authService = authService;
+    }
 
     /**
      *
