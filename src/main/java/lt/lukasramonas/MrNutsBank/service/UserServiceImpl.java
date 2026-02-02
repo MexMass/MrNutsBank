@@ -12,7 +12,6 @@ import lt.lukasramonas.MrNutsBank.repository.UserRepository;
 import lt.lukasramonas.MrNutsBank.util.Enum.CodeEmailType;
 import lt.lukasramonas.MrNutsBank.util.UserMapper;
 import lt.lukasramonas.MrNutsBank.util.exceptions.*;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -24,14 +23,15 @@ import java.util.Objects;
 @Service
 public class UserServiceImpl implements UserService {
 
-    @Autowired
-    private UserRepository userRepository;
+    private final UserRepository userRepository;
+    private final EmailService emailService;
+    private final OldPasswordRepository oldPasswordRepository;
 
-    @Autowired
-    private EmailService emailService;
-
-    @Autowired
-    OldPasswordRepository oldPasswordRepository;
+    public UserServiceImpl(UserRepository userRepository, EmailService emailService, OldPasswordRepository oldPasswordRepository) {
+        this.userRepository = userRepository;
+        this.emailService = emailService;
+        this.oldPasswordRepository = oldPasswordRepository;
+    }
 
     @Override
     @Transactional

@@ -5,7 +5,6 @@ import lt.lukasramonas.MrNutsBank.util.OAuth2Util;
 import lt.lukasramonas.MrNutsBank.auth.common.CustomAbstractOAuth2UserInfo;
 import lt.lukasramonas.MrNutsBank.dto.UserDto;
 import lt.lukasramonas.MrNutsBank.util.exceptions.OAuth0ProviderNoEmailException;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.oauth2.client.userinfo.DefaultOAuth2UserService;
 import org.springframework.security.oauth2.client.userinfo.OAuth2UserRequest;
 import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
@@ -15,8 +14,11 @@ import org.springframework.stereotype.Service;
 @Service
 public class CustomOAuth2UserService extends DefaultOAuth2UserService {
 
-    @Autowired
-    UserServiceImpl userService;
+    private final UserServiceImpl userService;
+
+    public CustomOAuth2UserService(UserServiceImpl userService) {
+        this.userService = userService;
+    }
 
     @Override
     public OAuth2User loadUser(OAuth2UserRequest oAuth2UserRequest) throws OAuth2AuthenticationException {

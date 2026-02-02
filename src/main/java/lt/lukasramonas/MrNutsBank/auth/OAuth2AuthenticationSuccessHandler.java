@@ -5,7 +5,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lt.lukasramonas.MrNutsBank.service.TokenService;
 import lt.lukasramonas.MrNutsBank.util.WebUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.web.authentication.SimpleUrlAuthenticationSuccessHandler;
@@ -17,17 +16,20 @@ import java.util.Map;
 @Service
 public class OAuth2AuthenticationSuccessHandler extends SimpleUrlAuthenticationSuccessHandler {
 
-    @Autowired
-    TokenService tokenService;
+    private final TokenService tokenService;
+    private final String targetUrl;
+    private final int jwtExpiryMinutes;
+    private final int refreshTokenExpiryMinutes;
 
-    @Value("${custom.frontend.url}")
-    String targetUrl;
-
-    @Value("${custom.jwt.expiryMinutes}")
-    private int jwtExpiryMinutes;
-
-    @Value("${custom.refreshToken.expiryMinutes}")
-    private int refreshTokenExpiryMinutes;
+    public OAuth2AuthenticationSuccessHandler(TokenService tokenService,
+                                              @Value("${custom.frontend.url}") String targetUrl,
+                                              @Value("${custom.jwt.expiryMinutes}") int jwtExpiryMinutes,
+                                              @Value("${custom.refreshToken.expiryMinutes}") int refreshTokenExpiryMinutes) {
+        this.tokenService = tokenService;
+        this.targetUrl = targetUrl;
+        this.jwtExpiryMinutes = jwtExpiryMinutes;
+        this.refreshTokenExpiryMinutes = refreshTokenExpiryMinutes;
+    }
 
     @Override
     public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response, Authentication authentication) throws IOException, ServletException {

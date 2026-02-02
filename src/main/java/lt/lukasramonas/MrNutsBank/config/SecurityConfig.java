@@ -5,7 +5,6 @@ import lt.lukasramonas.MrNutsBank.config.filters.JwtFilter;
 import lt.lukasramonas.MrNutsBank.config.filters.SecurityFilterChainExceptionHandler;
 import lt.lukasramonas.MrNutsBank.service.CustomOAuth2UserService;
 import lt.lukasramonas.MrNutsBank.service.CustomUserDetailsService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpStatus;
@@ -26,20 +25,21 @@ import org.springframework.security.web.authentication.logout.LogoutFilter;
 @EnableWebSecurity
 public class SecurityConfig{
 
-    @Autowired
-    private CustomUserDetailsService userDetailsService;
+    private final CustomUserDetailsService userDetailsService;
+    private final JwtFilter jwtFilter;
+    private final SecurityFilterChainExceptionHandler securityFilterChainExceptionHandler;
+    private final OAuth2AuthenticationSuccessHandler oAuth2AuthenticationSuccessHandler;
 
-    @Autowired
-    CustomOAuth2UserService customOAuth2UserService;
-
-    @Autowired
-    private JwtFilter jwtFilter;
-
-    @Autowired
-    SecurityFilterChainExceptionHandler securityFilterChainExceptionHandler;
-
-    @Autowired
-    OAuth2AuthenticationSuccessHandler oAuth2AuthenticationSuccessHandler;
+    public SecurityConfig(CustomUserDetailsService userDetailsService,
+                          CustomOAuth2UserService customOAuth2UserService,
+                          JwtFilter jwtFilter,
+                          SecurityFilterChainExceptionHandler securityFilterChainExceptionHandler,
+                          OAuth2AuthenticationSuccessHandler oAuth2AuthenticationSuccessHandler) {
+        this.userDetailsService = userDetailsService;
+        this.jwtFilter = jwtFilter;
+        this.securityFilterChainExceptionHandler = securityFilterChainExceptionHandler;
+        this.oAuth2AuthenticationSuccessHandler = oAuth2AuthenticationSuccessHandler;
+    }
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {

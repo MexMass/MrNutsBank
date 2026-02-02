@@ -8,7 +8,6 @@ import lt.lukasramonas.MrNutsBank.dto.RefreshTokenDto;
 import lt.lukasramonas.MrNutsBank.dto.ResponseDto;
 import lt.lukasramonas.MrNutsBank.util.WebUtils;
 import lt.lukasramonas.MrNutsBank.util.exceptions.RefreshTokenNotFoundException;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -20,17 +19,20 @@ import java.util.Map;
 @Service
 public class AuthService {
 
-    @Autowired
-    AuthenticationManager authenticationManager;
+    private final AuthenticationManager authenticationManager;
+    private final TokenService tokenService;
+    private final int jwtExpiryMinutes;
+    private final int refreshTokenExpiryMinutes;
 
-    @Autowired
-    TokenService tokenService;
-
-    @Value("${custom.jwt.expiryMinutes}")
-    private int jwtExpiryMinutes;
-
-    @Value("${custom.refreshToken.expiryMinutes}")
-    private int refreshTokenExpiryMinutes;
+    public AuthService(AuthenticationManager authenticationManager,
+                       TokenService tokenService,
+                       @Value("${custom.jwt.expiryMinutes}") int jwtExpiryMinutes,
+                       @Value("${custom.refreshToken.expiryMinutes}")int refreshTokenExpiryMinutes) {
+        this.authenticationManager = authenticationManager;
+        this.tokenService = tokenService;
+        this.jwtExpiryMinutes = jwtExpiryMinutes;
+        this.refreshTokenExpiryMinutes = refreshTokenExpiryMinutes;
+    }
 
     public ResponseDto login(LoginDto loginDto){
         Authentication authentication = authenticationManager

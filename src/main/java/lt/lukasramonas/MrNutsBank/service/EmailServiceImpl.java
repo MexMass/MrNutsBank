@@ -5,7 +5,6 @@ import lt.lukasramonas.MrNutsBank.model.CodeEmail;
 import lt.lukasramonas.MrNutsBank.model.User;
 import lt.lukasramonas.MrNutsBank.repository.CodeEmailRepository;
 import lt.lukasramonas.MrNutsBank.util.Enum.CodeEmailType;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
@@ -18,11 +17,23 @@ import java.util.UUID;
 @Transactional
 public class EmailServiceImpl implements EmailService {
 
-    @Value("${custom.email.verify.expiryMinutes}")
-    private int verifyEmailExpiry;
+    private final int verifyEmailExpiry;
+    private final int passwordResetEmailExpiry;
+    private final String mainEmail;
+    private final JavaMailSender mailSender;
+    private final CodeEmailRepository codeEmailRepository;
 
-    @Value("${custom.email.passwordReset.expiryMinutes}")
-    private int passwordResetEmailExpiry;
+    public EmailServiceImpl(@Value("${custom.email.verify.expiryMinutes}") int verifyEmailExpiry,
+                            @Value("${custom.email.passwordReset.expiryMinutes}") int passwordResetEmailExpiry,
+                            @Value("${spring.mail.username}") String mainEmail,
+                            JavaMailSender mailSender,
+                            CodeEmailRepository codeEmailRepository) {
+        this.verifyEmailExpiry = verifyEmailExpiry;
+        this.passwordResetEmailExpiry = passwordResetEmailExpiry;
+        this.mainEmail = mainEmail;
+        this.mailSender = mailSender;
+        this.codeEmailRepository = codeEmailRepository;
+    }
 
     private void sendCodeEmail(User user, int expiryMinutes, CodeEmailType type, String subject, String body){
 

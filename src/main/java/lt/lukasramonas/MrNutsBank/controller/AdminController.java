@@ -3,7 +3,6 @@ package lt.lukasramonas.MrNutsBank.controller;
 import lt.lukasramonas.MrNutsBank.dto.ResponseDto;
 import lt.lukasramonas.MrNutsBank.service.TokenService;
 import lt.lukasramonas.MrNutsBank.service.UserServiceImpl;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -13,11 +12,14 @@ import java.util.Map;
 @RequestMapping("/api/v1/admin")
 public class AdminController {
 
-    @Autowired
-    private UserServiceImpl userService;
+    private final UserServiceImpl userService;
+    private final TokenService tokenService;
 
-    @Autowired
-    private TokenService tokenService;
+    public AdminController(UserServiceImpl userService,
+                           TokenService tokenService) {
+        this.userService = userService;
+        this.tokenService = tokenService;
+    }
 
     @GetMapping("/users")
     public ResponseEntity<ResponseDto> getAllUsers(){
