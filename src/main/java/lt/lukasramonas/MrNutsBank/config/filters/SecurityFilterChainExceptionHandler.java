@@ -15,9 +15,12 @@ import java.io.IOException;
 @Component
 public class SecurityFilterChainExceptionHandler extends OncePerRequestFilter {
 
-    @Autowired
-    @Qualifier("handlerExceptionResolver")
-    private HandlerExceptionResolver exceptionResolver;
+
+    private final HandlerExceptionResolver exceptionResolver;
+
+    public SecurityFilterChainExceptionHandler(@Qualifier("handlerExceptionResolver")HandlerExceptionResolver exceptionResolver) {
+        this.exceptionResolver = exceptionResolver;
+    }
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
