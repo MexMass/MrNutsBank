@@ -10,7 +10,6 @@ import lt.lukasramonas.MrNutsBank.repository.RefreshTokenRepository;
 import lt.lukasramonas.MrNutsBank.repository.UserRepository;
 import lt.lukasramonas.MrNutsBank.util.ShaUtils;
 import lt.lukasramonas.MrNutsBank.util.exceptions.*;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -25,20 +24,23 @@ import java.util.*;
 @Service
 public class TokenService {
 
-    @Value("${custom.jwt.Secret}")
-    private String jwtSecret;
+    private final String jwtSecret;
+    private final int jwtExpiryMinutes;
+    private final int refreshTokenExpiryMinutes;
+    private final UserRepository userRepository;
+    private final RefreshTokenRepository refreshTokenRepository;
 
-    @Value("${custom.jwt.expiryMinutes}")
-    private int jwtExpiryMinutes;
-
-    @Value("${custom.refreshToken.expiryMinutes}")
-    private int refreshTokenExpiryMinutes;
-
-    @Autowired
-    private UserRepository userRepository;
-
-    @Autowired
-    private RefreshTokenRepository refreshTokenRepository;
+    public TokenService(@Value("${custom.jwt.Secret}") String jwtSecret,
+                        @Value("${custom.jwt.expiryMinutes}") int jwtExpiryMinutes,
+                        @Value("${custom.refreshToken.expiryMinutes}") int refreshTokenExpiryMinutes,
+                        UserRepository userRepository,
+                        RefreshTokenRepository refreshTokenRepository) {
+        this.jwtSecret = jwtSecret;
+        this.jwtExpiryMinutes = jwtExpiryMinutes;
+        this.refreshTokenExpiryMinutes = refreshTokenExpiryMinutes;
+        this.userRepository = userRepository;
+        this.refreshTokenRepository = refreshTokenRepository;
+    }
 
     // On login authentication generate both JWT token & refresh token
     public Map<String, Object> generateTokensForLogin(Authentication authentication){
