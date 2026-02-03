@@ -139,6 +139,19 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    public void update(UserDto userDto) {
+        User user = userRepository.findByEmail(userDto.getEmail()).orElseThrow(() -> new EmailNotFoundException(userDto.getEmail()));
+
+        if(userDto.getBio() != null)
+            user.setBio(userDto.getBio());
+
+        if(userDto.getName() != null)
+            user.setName(userDto.getName());
+
+        userRepository.save(user);
+    }
+
+    @Override
     public List<UserDto> findAll() {
         return userRepository.findAll().stream().map(UserMapper::toDto).toList();
     }

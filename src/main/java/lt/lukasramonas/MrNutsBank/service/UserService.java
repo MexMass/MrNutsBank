@@ -14,6 +14,7 @@ interface UserService {
     void resendVerificationEmail(String emailOrUsername);
     void forgotPassword(String email);
     void resetPassword(@Valid PasswordResetDto passwordResetDto);
+    void update(UserDto userDto);
     List<UserDto> findAll();
     UserDto findById(Long id);
     User findByEmail(String email);
