@@ -1,10 +1,12 @@
 package lt.lukasramonas.MrNutsBank.service;
 
 import jakarta.validation.Valid;
+import lt.lukasramonas.MrNutsBank.dto.EmailDto;
 import lt.lukasramonas.MrNutsBank.dto.PasswordResetDto;
 import lt.lukasramonas.MrNutsBank.dto.UserDto;
 import lt.lukasramonas.MrNutsBank.dto.VerifyEmailDto;
 import lt.lukasramonas.MrNutsBank.model.User;
+import org.springframework.security.core.Authentication;
 
 import java.util.List;
 
@@ -15,8 +17,12 @@ interface UserService {
     void forgotPassword(String email);
     void resetPassword(@Valid PasswordResetDto passwordResetDto);
     void update(UserDto userDto);
+    void sendChangeEmail(@Valid EmailDto emailDto, Authentication authentication);
+    void changeEmail(@Valid VerifyEmailDto verifyEmailDto, Authentication authentication);
     List<UserDto> findAll();
     UserDto findById(Long id);
     User findByEmail(String email);
     void delete(Long id);
+
+
 }
