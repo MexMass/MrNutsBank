@@ -22,15 +22,15 @@ public class UserController {
         this.userService = userService;
     }
 
-    @PostMapping
-    public ResponseEntity<ResponseDto> updateUser(@RequestBody UserDto userDto, Authentication authentication){
+    @PostMapping("/update")
+    public ResponseEntity<ResponseDto> updateDetails(@RequestBody UserDto userDto, Authentication authentication){
 
         userDto.setEmail((String) authentication.getPrincipal());
 
-        userService.update(userDto);
+        userService.updateDetails(userDto);
 
         return ResponseEntity.ok(
-                new ResponseDto(200, Map.of("message", "User updated")));
+                new ResponseDto(200, Map.of("message", "User details updated")));
     }
 
     @PostMapping("/sendChangeEmail")
