@@ -14,6 +14,7 @@ import lt.lukasramonas.MrNutsBank.repository.UserRepository;
 import lt.lukasramonas.MrNutsBank.util.Enum.CodeEmailType;
 import lt.lukasramonas.MrNutsBank.util.UserMapper;
 import lt.lukasramonas.MrNutsBank.util.exceptions.*;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -24,6 +25,7 @@ import java.util.List;
 import java.util.Objects;
 
 @Service
+@Transactional
 public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
@@ -37,7 +39,6 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    @Transactional
     public User register(UserDto userDto, boolean enabled) {
 
         String password = null;
@@ -61,7 +62,6 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    @Transactional
     public void verifyEmail(VerifyEmailDto verifyEmailDto) {
 
         User user = findByEmail(verifyEmailDto.getEmail());
@@ -82,7 +82,6 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    @Transactional
     public void resendVerificationEmail(String email){
 
         User user = findByEmail(email);
@@ -108,7 +107,6 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    @Transactional
     public void resetPassword(PasswordResetDto passwordResetDto) {
 
         User user = findByEmail(passwordResetDto.getEmail());
@@ -148,9 +146,11 @@ public class UserServiceImpl implements UserService {
         if(userDto.getBio() != null)
             user.setBio(userDto.getBio());
 
-        if(userDto.getName() != null)
-            user.setName(userDto.getName());
-
+        if(userDto.getName() != null){
+            if(userRepository.findByName(userDto.getName()).isEmpty())
+                user.setName(userDto.getName());
+            else throw new DataIntegrityViolationException("users_name_key");
+        }
         userRepository.save(user);
     }
 
@@ -178,13 +178,14 @@ public class UserServiceImpl implements UserService {
 
         CodeEmail codeEmail = emailService.findByUserIdAndType(user.getId(), CodeEmailType.EMAIL_VERIFY);
 
-        if(Objects.equals(codeEmail.getCode(), verifyEmailDto.getCode())) {
+        if(codeEmail != null && codeEmail.getCode().equals(verifyEmailDto.getCode())) {
 
             if(codeEmail.getExpiryDate().before(new Date(System.currentTimeMillis())))
                 throw new CodeEmailExpiredException();
 
             user.setEmail(verifyEmailDto.getEmail());
             userRepository.save(user);
+            emailService.delete(codeEmail);
         } else throw new InvalidEmailCodeException();
 
     }
