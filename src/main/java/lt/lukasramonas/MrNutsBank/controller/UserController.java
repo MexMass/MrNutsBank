@@ -1,7 +1,10 @@
 package lt.lukasramonas.MrNutsBank.controller;
 
+import jakarta.validation.Valid;
+import lt.lukasramonas.MrNutsBank.dto.EmailDto;
 import lt.lukasramonas.MrNutsBank.dto.ResponseDto;
 import lt.lukasramonas.MrNutsBank.dto.UserDto;
+import lt.lukasramonas.MrNutsBank.dto.VerifyEmailDto;
 import lt.lukasramonas.MrNutsBank.service.UserServiceImpl;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -28,5 +31,19 @@ public class UserController {
 
         return ResponseEntity.ok(
                 new ResponseDto(200, Map.of("message", "User updated")));
+    }
+
+    @PostMapping("/sendChangeEmail")
+    public ResponseEntity<ResponseDto> sendChangeEmail(@RequestBody @Valid EmailDto emailDto, Authentication authentication){
+        userService.sendChangeEmail(emailDto, authentication);
+        return ResponseEntity.status(200).body(
+                new ResponseDto(200, Map.of("message", "Email verification code sent")));
+    }
+
+    @PostMapping("/changeEmail")
+    public ResponseEntity<ResponseDto> changeEmail(@RequestBody @Valid VerifyEmailDto verifyEmailDto, Authentication authentication){
+        userService.changeEmail(verifyEmailDto, authentication);
+        return ResponseEntity.status(200).body(
+                new ResponseDto(200, Map.of("message", "Email changed")));
     }
 }
