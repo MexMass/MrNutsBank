@@ -22,6 +22,7 @@ interface UserService {
     List<UserDto> findAll();
     UserDto findById(Long id);
     User findByEmail(String email);
+    User findByName(String name);
     void delete(Long id);
 
 

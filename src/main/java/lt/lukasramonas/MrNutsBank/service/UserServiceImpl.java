@@ -204,6 +204,10 @@ public class UserServiceImpl implements UserService {
         return userRepository.findByEmail(email).orElse(null);
     }
 
+    @Override
+    public User findByName(String name) {
+        return userRepository.findByName(name).orElse(null);
+    }
 
     @Override
     public void delete(Long id) {
