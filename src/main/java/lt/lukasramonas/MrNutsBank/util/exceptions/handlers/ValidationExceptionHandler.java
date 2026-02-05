@@ -36,7 +36,9 @@ public class ValidationExceptionHandler {
     public ResponseDto handleDatabaseExceptions(DataIntegrityViolationException ex) {
         Map<String, Object> errors = new HashMap<>();
         if (ex.getMessage().contains("users_email_key"))
-            errors.put("email", "Email already exists");
+            errors.put("email", "Email already in use");
+        if (ex.getMessage().contains("users_name_key"))
+            errors.put("name", "Name already in use");
         return new ResponseDto(400, errors);
     }
 }

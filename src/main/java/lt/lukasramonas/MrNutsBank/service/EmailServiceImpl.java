@@ -35,7 +35,7 @@ public class EmailServiceImpl implements EmailService {
         this.codeEmailRepository = codeEmailRepository;
     }
 
-    private void sendCodeEmail(User user, int expiryMinutes, CodeEmailType type, String subject, String body){
+    private void sendCodeEmail(User user, String recipient, int expiryMinutes, CodeEmailType type, String subject, String body){
 
         if(user == null)
             throw new IllegalArgumentException("User not present. Cannot send reset password email");
@@ -46,7 +46,7 @@ public class EmailServiceImpl implements EmailService {
 
         SimpleMailMessage message = new SimpleMailMessage();
         message.setFrom(mainEmail);
-        message.setTo(user.getEmail());
+        message.setTo(recipient);
         message.setSubject(subject);
         message.setText(body);
 
@@ -55,12 +55,17 @@ public class EmailServiceImpl implements EmailService {
 
     @Override
     public void sendVerificationEmail(User user){
-        sendCodeEmail(user, verifyEmailExpiry, CodeEmailType.EMAIL_VERIFY, "MrNutsBank - Verify your email", "Use the following code to verify your email address in MrNutsBank: ");
+        sendCodeEmail(user, user.getEmail(), verifyEmailExpiry, CodeEmailType.EMAIL_VERIFY, "MrNutsBank - Verify your email", "Use the following code to verify your email address in MrNutsBank: ");
+    }
+
+    @Override
+    public void sendNewEmailVerification(User user, String newEmail){
+        sendCodeEmail(user, newEmail, verifyEmailExpiry, CodeEmailType.EMAIL_VERIFY, "MrNutsBank - Verify your new email", "Use the following code to verify your new email address in MrNutsBank: ");
     }
 
     @Override
     public void sendForgotPasswordEmail(User user) {
-        sendCodeEmail(user, passwordResetEmailExpiry, CodeEmailType.PASSWORD_RESET, "MrNutsBank - Reset your password", "Use the following code to reset your password in MrNutsBank: ");
+        sendCodeEmail(user, user.getEmail(), passwordResetEmailExpiry, CodeEmailType.PASSWORD_RESET, "MrNutsBank - Reset your password", "Use the following code to reset your password in MrNutsBank: ");
     }
 
     @Override

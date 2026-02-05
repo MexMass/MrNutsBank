@@ -1,6 +1,8 @@
 package lt.lukasramonas.MrNutsBank.service;
 
 import jakarta.transaction.Transactional;
+import jakarta.validation.Valid;
+import lt.lukasramonas.MrNutsBank.dto.EmailDto;
 import lt.lukasramonas.MrNutsBank.dto.PasswordResetDto;
 import lt.lukasramonas.MrNutsBank.dto.UserDto;
 import lt.lukasramonas.MrNutsBank.dto.VerifyEmailDto;
@@ -12,7 +14,9 @@ import lt.lukasramonas.MrNutsBank.repository.UserRepository;
 import lt.lukasramonas.MrNutsBank.util.Enum.CodeEmailType;
 import lt.lukasramonas.MrNutsBank.util.UserMapper;
 import lt.lukasramonas.MrNutsBank.util.exceptions.*;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.authentication.DisabledException;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -21,6 +25,7 @@ import java.util.List;
 import java.util.Objects;
 
 @Service
+@Transactional
 public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
@@ -34,7 +39,6 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    @Transactional
     public User register(UserDto userDto, boolean enabled) {
 
         String password = null;
@@ -58,7 +62,6 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    @Transactional
     public void verifyEmail(VerifyEmailDto verifyEmailDto) {
 
         User user = findByEmail(verifyEmailDto.getEmail());
@@ -79,7 +82,6 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    @Transactional
     public void resendVerificationEmail(String email){
 
         User user = findByEmail(email);
@@ -105,7 +107,6 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    @Transactional
     public void resetPassword(PasswordResetDto passwordResetDto) {
 
         User user = findByEmail(passwordResetDto.getEmail());
@@ -139,6 +140,57 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    public void updateDetails(UserDto userDto) {
+        User user = userRepository.findByEmail(userDto.getEmail()).orElseThrow(() -> new EmailNotFoundException(userDto.getEmail()));
+
+        if(userDto.getBio() != null)
+            user.setBio(userDto.getBio());
+
+        if(userDto.getName() != null){
+            if(userRepository.findByName(userDto.getName()).isEmpty())
+                user.setName(userDto.getName());
+            else throw new DataIntegrityViolationException("users_name_key");
+        }
+        userRepository.save(user);
+    }
+
+    @Override
+    public void sendChangeEmail(@Valid EmailDto emailDto, Authentication authentication) {
+        String currentEmail = (String) authentication.getPrincipal();
+        User user = userRepository.findByEmail(currentEmail).orElseThrow(() -> new EmailNotFoundException(currentEmail));
+
+        if(currentEmail.equals(emailDto.getEmail()))
+            throw new IllegalArgumentException("New email cannot be current email");
+
+        if(userRepository.findByEmail(emailDto.getEmail()).isPresent())
+            throw new IllegalArgumentException("Email already in use");
+
+        emailService.sendNewEmailVerification(user, emailDto.getEmail());
+    }
+
+    @Override
+    public void changeEmail(VerifyEmailDto verifyEmailDto, Authentication authentication) {
+        String currentEmail = (String) authentication.getPrincipal();
+        User user = userRepository.findByEmail(currentEmail).orElseThrow(() -> new EmailNotFoundException(currentEmail));
+
+        if(user == null)
+            throw new EmailNotFoundException(currentEmail);
+
+        CodeEmail codeEmail = emailService.findByUserIdAndType(user.getId(), CodeEmailType.EMAIL_VERIFY);
+
+        if(codeEmail != null && codeEmail.getCode().equals(verifyEmailDto.getCode())) {
+
+            if(codeEmail.getExpiryDate().before(new Date(System.currentTimeMillis())))
+                throw new CodeEmailExpiredException();
+
+            user.setEmail(verifyEmailDto.getEmail());
+            userRepository.save(user);
+            emailService.delete(codeEmail);
+        } else throw new InvalidEmailCodeException();
+
+    }
+
+    @Override
     public List<UserDto> findAll() {
         return userRepository.findAll().stream().map(UserMapper::toDto).toList();
     }
@@ -153,9 +205,15 @@ public class UserServiceImpl implements UserService {
         return userRepository.findByEmail(email).orElse(null);
     }
 
+    @Override
+    public User findByName(String name) {
+        return userRepository.findByName(name).orElse(null);
+    }
 
     @Override
     public void delete(Long id) {
         userRepository.deleteById(id);
     }
+
+
 }
