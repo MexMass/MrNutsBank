@@ -1,0 +1,5 @@
+ALTER TABLE email_verification
+RENAME TO "code_email";
+
+ALTER TABLE code_email
+ADD COLUMN type VARCHAR(16) NOT NULL DEFAULT 'EMAIL_VERIFY';
