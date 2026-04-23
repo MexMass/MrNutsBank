@@ -6,6 +6,7 @@ import lt.lukasramonas.MrNutsBank.dto.ResponseDto;
 import lt.lukasramonas.MrNutsBank.dto.UserDto;
 import lt.lukasramonas.MrNutsBank.dto.VerifyEmailDto;
 import lt.lukasramonas.MrNutsBank.service.UserServiceImpl;
+import lt.lukasramonas.MrNutsBank.util.UserMapper;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
@@ -20,6 +21,12 @@ public class UserController {
 
     public UserController(UserServiceImpl userService) {
         this.userService = userService;
+    }
+
+    @GetMapping
+    public ResponseEntity<ResponseDto> getDetails(Authentication authentication){
+        return ResponseEntity.ok(
+                new ResponseDto(200, Map.of("user", UserMapper.toDto(userService.findByEmail((String) authentication.getPrincipal())))));
     }
 
     @PostMapping("/update")
