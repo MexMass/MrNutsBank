@@ -1,3 +1,0 @@
-ALTER TABLE users
-    ALTER COLUMN enabled SET NOT NULL,
-    ALTER COLUMN role SET NOT NULL;

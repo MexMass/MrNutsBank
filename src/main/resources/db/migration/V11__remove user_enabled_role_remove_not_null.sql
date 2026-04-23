@@ -1,3 +1,0 @@
-ALTER TABLE users
-ALTER enabled DROP NOT NULL,
-ALTER role DROP NOT NULL;

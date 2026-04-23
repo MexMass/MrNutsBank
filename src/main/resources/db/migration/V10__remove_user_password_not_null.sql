@@ -1,2 +1,0 @@
-ALTER TABLE users
-ALTER password DROP NOT NULL;
