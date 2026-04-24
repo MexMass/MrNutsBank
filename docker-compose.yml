@@ -1,0 +1,41 @@
+name: mrnutsbank
+
+services:
+  mrnutsbank-backend:
+    container_name: mrnutsbank-backend-container
+    build:
+      context: ./backend
+    environment:
+      JWT_SECRET: # Needed (Base64 encoded 384 bit/48 char length secret string)
+      GITHUB_CLIENT_ID: # Needed
+      GITHUB_SECRET_ID: # Needed
+      GOOGLE_CLIENT_ID: # Needed
+      GOOGLE_SECRET_ID: # Needed
+      GMAIL_USERNAME: # Needed
+      GMAIL_PASSWORD: # Needed
+    ports:
+      - "8080:8080"
+    depends_on:
+      mrnutsbank-db:
+        condition: service_healthy
+    networks:
+      - mrnutsbank-net
+
+  mrnutsbank-db:
+    container_name: mrnutsbank-db-container
+    image: dhi.io/postgres:18-alpine3.22
+    environment:
+      POSTGRES_DB: mrnutsbank_database
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+    healthcheck:
+      test: [ "CMD", "pg_isready", "-U", "postgres" ]
+      interval: 1s
+      timeout: 3s
+      retries: 5
+    networks:
+     - mrnutsbank-net
+
+networks:
+  mrnutsbank-net:
+    driver: bridge
