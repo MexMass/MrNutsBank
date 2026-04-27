@@ -1,8 +1,20 @@
 name: mrnutsbank
 
 services:
-  mrnutsbank-backend:
-    container_name: mrnutsbank-backend-container
+  frontend:
+    container_name: mrnutsbank-frontend
+    build:
+      context: ./frontend
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    networks:
+      - mrnutsbank-net
+
+  backend:
+    container_name: mrnutsbank-backend
     build:
       context: ./backend
     environment:
@@ -13,16 +25,19 @@ services:
       GOOGLE_SECRET_ID: # Needed
       GMAIL_USERNAME: # Needed
       GMAIL_PASSWORD: # Needed
-    ports:
-      - "8080:8080"
+    healthcheck:
+      test: "wget -q --spider http://localhost:8080/actuator/health || exit 1"
+      interval: 5s
+      timeout: 10s
+      retries: 5
     depends_on:
-      mrnutsbank-db:
+      database:
         condition: service_healthy
     networks:
       - mrnutsbank-net
 
-  mrnutsbank-db:
-    container_name: mrnutsbank-db-container
+  database:
+    container_name: mrnutsbank-db
     image: dhi.io/postgres:18-alpine3.22
     environment:
       POSTGRES_DB: mrnutsbank_database
@@ -30,11 +45,11 @@ services:
       POSTGRES_PASSWORD: password
     healthcheck:
       test: [ "CMD", "pg_isready", "-U", "postgres" ]
-      interval: 1s
-      timeout: 3s
+      interval: 5s
+      timeout: 10s
       retries: 5
     networks:
-     - mrnutsbank-net
+      - mrnutsbank-net
 
 networks:
   mrnutsbank-net:
