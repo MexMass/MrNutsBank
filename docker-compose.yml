@@ -5,6 +5,8 @@ services:
     container_name: mrnutsbank-frontend
     build:
       context: ./frontend
+    environment:
+      BACKEND_HOST_URL: # blank for nginx
     depends_on:
       backend:
         condition: service_healthy
