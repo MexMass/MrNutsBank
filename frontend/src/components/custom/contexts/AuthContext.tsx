@@ -42,7 +42,7 @@ const AuthContextProvider = ({ children }: { children: React.ReactNode }) => {
 
     const checkUser = async () => {
         try {
-            const { data } = await axios.get("http://localhost:8080/api/v1/user", {
+            const { data } = await axios.get(import.meta.env.VITE_BACKEND_HOST + "/api/v1/user", {
             withCredentials: true,
         });
 
@@ -61,11 +61,11 @@ const AuthContextProvider = ({ children }: { children: React.ReactNode }) => {
 
   const login = async (userLoginData: UserLoginData) => {
     try {
-      await axios.post("http://localhost:8080/api/v1/auth/login/browser", userLoginData, {
+      await axios.post(import.meta.env.VITE_BACKEND_HOST + "/api/v1/auth/login/browser", userLoginData, {
         withCredentials: true,
       });
 
-      const { data } = await axios.get("http://localhost:8080/api/v1/user", {
+      const { data } = await axios.get(import.meta.env.VITE_BACKEND_HOST + "/api/v1/user", {
         withCredentials: true,
       });
 
@@ -82,7 +82,7 @@ const AuthContextProvider = ({ children }: { children: React.ReactNode }) => {
 
   const logout = async () => {
     try {
-      await axios.post("http://localhost:8080/api/v1/auth/logout");
+      await axios.post("http://" + import.meta.env.VITE_BACKEND_HOST + "/api/v1/auth/logout");
       setUser(null);
     } catch (error) {
       console.log(error);
