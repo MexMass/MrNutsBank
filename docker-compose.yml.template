@@ -1,0 +1,59 @@
+name: mrnutsbank
+
+services:
+  frontend:
+    container_name: mrnutsbank-frontend
+    build:
+      context: ./frontend
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "80:8080"
+      - "443:8081"
+    networks:
+      - mrnutsbank-net
+
+  backend:
+    container_name: mrnutsbank-backend
+    build:
+      context: ./backend
+    environment:
+      JWT_SECRET: # Needed (Base64 encoded 384 bit/48 char length secret string)
+      GITHUB_CLIENT_ID: # Needed
+      GITHUB_SECRET_ID: # Needed
+      GOOGLE_CLIENT_ID: # Needed
+      GOOGLE_SECRET_ID: # Needed
+      GMAIL_USERNAME: # Needed
+      GMAIL_PASSWORD: # Needed
+    healthcheck:
+      test: "wget -q --spider http://localhost:8080/actuator/health || exit 1"
+      interval: 5s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    depends_on:
+      database:
+        condition: service_healthy
+    networks:
+      - mrnutsbank-net
+
+  database:
+    container_name: mrnutsbank-db
+    image: dhi.io/postgres:18-alpine3.22
+    environment:
+      POSTGRES_DB: mrnutsbank_database
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+    healthcheck:
+      test: [ "CMD", "pg_isready", "-U", "postgres" ]
+      interval: 5s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    networks:
+      - mrnutsbank-net
+
+networks:
+  mrnutsbank-net:
+    driver: bridge
