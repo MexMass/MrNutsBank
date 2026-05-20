@@ -57,4 +57,4 @@ dist-ssr
 
 ### Custom ###
 backend/secrets.properties
-dev-docker-compose.yml
+docker-compose.yml
