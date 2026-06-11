@@ -1,0 +1,11 @@
+FROM dhi.io/node:24-alpine3.23-dev AS build
+WORKDIR /app
+COPY frontend/ .
+RUN npm install
+RUN npm run build
+
+FROM nginx:1.30-alpine3.23 AS run
+COPY --from=build /app/dist /usr/share/nginx/html
+COPY deploy/public/default.conf /etc/nginx/templates/default.conf.template
+COPY deploy/public/reload-nginx.sh /docker-entrypoint.d
+RUN chmod +x /docker-entrypoint.d/reload-nginx.sh
