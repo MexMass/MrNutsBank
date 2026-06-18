@@ -53,12 +53,12 @@ public class SecurityConfig{
                 .csrf(AbstractHttpConfigurer::disable)
                 .cors(Customizer.withDefaults())
                 .authorizeHttpRequests(request -> request
-                        .requestMatchers("/api/v1/auth/**", "/oauth2/**", "/actuator/health").permitAll()
-                        .requestMatchers("/api/v1/admin/**").hasAuthority("ADMIN")
+                        .requestMatchers("/v1/auth/**", "/oauth2/**", "/login/oauth2/code/**", "/actuator/health").permitAll()
+                        .requestMatchers("/v1/admin/**").hasAuthority("ADMIN")
                         .anyRequest().authenticated())
                 .oauth2Login(o -> o
                         .authorizationEndpoint(authorizationEndpointConfig -> authorizationEndpointConfig
-                                .baseUri("/api/oauth2/authorization"))
+                                .baseUri("/oauth2/authorization"))
                         .successHandler(oAuth2AuthenticationSuccessHandler))
                 .exceptionHandling(ex -> ex
                         .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
@@ -79,7 +79,10 @@ public class SecurityConfig{
     @Bean
     CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();
-        config.setAllowedOrigins(List.of("http://localhost:5173"));
+        config.setAllowedOrigins(List.of("http://localhost:5173",
+                                        "mrnutsbank-frontend",
+                                        "mrnutsbank.lukasramonas.lt",
+                                        "https://mrnutsbank.lukasramonas.lt"));
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE"));
         config.setAllowedHeaders(List.of("*"));
         config.setAllowCredentials(true);
