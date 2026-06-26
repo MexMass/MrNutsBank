@@ -57,5 +57,4 @@ dist-ssr
 
 ### Custom ###
 backend/secrets.properties
-docker-compose.yml
 .env
