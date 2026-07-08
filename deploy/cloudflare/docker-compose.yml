@@ -10,6 +10,12 @@ services:
       - /etc/localtime:/etc/localtime:ro
     env_file:
       - ../../.env
+    healthcheck:
+      test: [ "CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost/" ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
     depends_on:
       backend:
         condition: service_healthy
@@ -35,6 +41,7 @@ services:
         condition: service_healthy
     networks:
       - mrnutsbank-net
+    restart: unless-stopped
 
   database:
     container_name: mrnutsbank-database
@@ -53,6 +60,7 @@ services:
       - database-vol:/var/lib/postgresql/18/data
     networks:
       - mrnutsbank-net
+    restart: unless-stopped
 
   cloudflared:
     container_name: mrnutsbank-cloudflared
@@ -60,11 +68,12 @@ services:
     command: tunnel run
     env_file:
       - ../../.env
-    restart: unless-stopped
     depends_on:
-    - frontend
+      frontend:
+        condition: service_healthy
     networks:
       - mrnutsbank-net
+    restart: unless-stopped
 
 volumes:
   database-vol:
