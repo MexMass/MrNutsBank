@@ -4,7 +4,7 @@ import axios from "axios";
 const RefreshButton = () => {
   const postRefresh = async () => {
     try {
-      axios.post("http://localhost:8080/api/v1/auth/refresh/browser", null, {
+      axios.post(import.meta.env.VITE_BACKEND_HOST + "/api/v1/auth/refresh/browser", null, {
         withCredentials: true,
       });
     } catch (err) {

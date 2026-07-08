@@ -1,0 +1,83 @@
+name: mrnutsbank
+
+services:
+  frontend:
+    container_name: mrnutsbank-frontend
+    build:
+      context: ../../
+      dockerfile: deploy/cloudflare/Dockerfile.frontend
+    volumes:
+      - /etc/localtime:/etc/localtime:ro
+    env_file:
+      - ../../.env
+    healthcheck:
+      test: [ "CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost/" ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - mrnutsbank-net
+    restart: unless-stopped
+
+  backend:
+    container_name: mrnutsbank-backend
+    build:
+      context: ../../
+      dockerfile: deploy/cloudflare/Dockerfile.backend
+    env_file:
+      - ../../.env
+    healthcheck:
+      test: "wget -q --spider http://localhost:8080/actuator/health || exit 1"
+      interval: 5s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    depends_on:
+      database:
+        condition: service_healthy
+    networks:
+      - mrnutsbank-net
+    restart: unless-stopped
+
+  database:
+    container_name: mrnutsbank-database
+    image: dhi.io/postgres:18-alpine3.22
+    environment:
+      POSTGRES_DB: mrnutsbank_database
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+    healthcheck:
+      test: [ "CMD", "pg_isready", "-U", "postgres" ]
+      interval: 5s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    volumes:
+      - database-vol:/var/lib/postgresql/18/data
+    networks:
+      - mrnutsbank-net
+    restart: unless-stopped
+
+  cloudflared:
+    container_name: mrnutsbank-cloudflared
+    image: cloudflare/cloudflared:latest
+    command: tunnel run
+    env_file:
+      - ../../.env
+    depends_on:
+      frontend:
+        condition: service_healthy
+    networks:
+      - mrnutsbank-net
+    restart: unless-stopped
+
+volumes:
+  database-vol:
+
+networks:
+  mrnutsbank-net:
+    driver: bridge

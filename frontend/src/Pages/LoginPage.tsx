@@ -52,12 +52,12 @@ const LoginPage = () => {
             </div>
 
             <Button variant="ghost" className="w-full" asChild>
-              <a href="http://localhost:8080/oauth2/authorization/google">
+              <a href={`${import.meta.env.VITE_BACKEND_HOST}/api/oauth2/authorization/google`}>
                 Sign in with google
               </a>
             </Button>
             <Button variant="ghost" className="w-full" asChild>
-              <a href="http://localhost:8080/oauth2/authorization/github">
+              <a href={`${import.meta.env.VITE_BACKEND_HOST}/api/oauth2/authorization/github`}>
                 Sign in with github
               </a>
             </Button>

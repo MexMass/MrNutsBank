@@ -1,0 +1,127 @@
+name: mrnutsbank
+services:
+  frontend:
+    container_name: mrnutsbank-frontend
+    build:
+      context: ../../
+      dockerfile: deploy/public/Dockerfile.frontend
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - /etc/localtime:/etc/localtime:ro
+      - certbot-cert:/etc/letsencrypt
+      - certbot-www:/var/www/certbot
+    env_file:
+      - ../../.env
+    depends_on:
+      cert-init:
+        condition: service_completed_successfully
+    networks:
+      - mrnutsbank-net
+    restart: unless-stopped
+
+  cert-init:
+    image: alpine
+    container_name: mrnutsbank-cert-init
+    volumes:
+      - certbot-cert:/etc/letsencrypt
+    env_file:
+      - ../../.env
+    depends_on:
+      backend:
+        condition: service_healthy
+    entrypoint: ["/bin/sh", "-c", "apk add --no-cache openssl && 
+      if [ ! -f /etc/letsencrypt/live/$$APP_DOMAIN/fullchain.pem ]; 
+        then mkdir -p /etc/letsencrypt/live/$$APP_DOMAIN && 
+        openssl req 
+        -x509 -nodes -days 1 
+        -subj '/CN=localhost' 
+        -newkey rsa:2048 
+        -keyout /etc/letsencrypt/live/$$APP_DOMAIN/privkey.pem 
+        -out /etc/letsencrypt/live/$$APP_DOMAIN/fullchain.pem; 
+        fi"]
+
+  certbot-init:
+    container_name: mrnutsbank-certbot-init
+    image: certbot/certbot
+    volumes:
+      - certbot-cert:/etc/letsencrypt
+      - certbot-www:/var/www/certbot
+    env_file:
+      - ../../.env
+    depends_on:
+      frontend:
+        condition: service_started
+    entrypoint: ["/bin/sh", "-c", "
+      sleep 5 &&
+      ISSUER=$(openssl x509 -issuer -noout -in /etc/letsencrypt/live/$$APP_DOMAIN/fullchain.pem 2>/dev/null) &&
+      if echo \"$$ISSUER\" | grep -q 'localhost'; then
+        rm -rf /etc/letsencrypt/live/$$APP_DOMAIN /etc/letsencrypt/archive/$$APP_DOMAIN /etc/letsencrypt/renewal/$$APP_DOMAIN.conf &&
+        certbot certonly --webroot -w /var/www/certbot \
+          -d $$APP_DOMAIN \
+          --email $$SSL_EMAIL --agree-tos --non-interactive;
+      else
+        echo 'Real cert exists, skipping.';
+      fi"]
+    networks:
+      - mrnutsbank-net
+
+  certbot-renew:
+    container_name: mrnutsbank-certbot-renew
+    image: certbot/certbot
+    volumes:
+      - certbot-cert:/etc/letsencrypt
+      - certbot-www:/var/www/certbot
+    depends_on:
+      certbot-init:
+        condition: service_completed_successfully
+    entrypoint: ["/bin/sh", "-c", "trap exit TERM; while :; do certbot renew; sleep 12h & wait $!; done"]
+    networks:
+      - mrnutsbank-net
+
+  backend:
+    container_name: mrnutsbank-backend
+    build:
+      context: ../../
+      dockerfile: deploy/public/Dockerfile.backend
+    env_file:
+      - ../../.env
+    healthcheck:
+      test: "wget -q --spider http://localhost:8080/actuator/health || exit 1"
+      interval: 5s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    depends_on:
+      database:
+        condition: service_healthy
+    networks:
+      - mrnutsbank-net
+
+  database:
+    container_name: mrnutsbank-database
+    image: dhi.io/postgres:18-alpine3.22
+    environment:
+      POSTGRES_DB: mrnutsbank_database
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres"]
+      interval: 5s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    volumes:
+      - database-vol:/var/lib/postgresql/18/data
+    networks:
+      - mrnutsbank-net
+
+volumes:
+  database-vol:
+  certbot-cert:
+  certbot-www:
+
+networks:
+  mrnutsbank-net:
+    driver: bridge

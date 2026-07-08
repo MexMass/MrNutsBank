@@ -57,3 +57,4 @@ dist-ssr
 
 ### Custom ###
 backend/secrets.properties
+.env
