@@ -67,6 +67,16 @@ const AuthContextProvider = ({ children }: { children: React.ReactNode }) => {
     checkUser();
   }, []);
 
+  const refresh = async () => {
+    try {
+      await axios.post("/api/v1/auth/refresh/browser", null, {
+        withCredentials: true,
+      });
+    } catch (error) {
+      console.log(error);
+    }
+  }
+
   const login = async (userLoginData: UserLoginData) => {
     try {
       await axios.post("/api/v1/auth/login/browser", userLoginData, {
