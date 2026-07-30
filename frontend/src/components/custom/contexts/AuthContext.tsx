@@ -61,6 +61,7 @@ const AuthContextProvider = ({ children }: { children: React.ReactNode }) => {
         } catch (error) {
         console.log(error);
         setRequestStatus('error');
+        refresh();
         }
     };
 
