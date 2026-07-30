@@ -16,6 +16,12 @@ type UserLoginData = {
   password: string;
 }
 
+type ApiError = {
+  timestamp: string;
+  status: string;
+  error: string; 
+}
+
 type AuthContextProps = {
   user: User | null;
   requestStatus: 'pending' | 'complete' | 'error';
@@ -73,11 +79,14 @@ const AuthContextProvider = ({ children }: { children: React.ReactNode }) => {
           setUser(data.user);
         }
 
-    } catch (error) {
-        setRequestStatus('error');
-        console.log('request status is ' + requestStatus)
-        throw new Error("Invalid credentials");
-    }
+  } catch (error) {
+  setRequestStatus('error');
+  if (axios.isAxiosError<ApiError>(error)) {
+    console.log(error.response?.data);
+  } else {
+    console.log("Unknown error: " + error);
+  }
+}
   };
 
   const logout = async () => {
