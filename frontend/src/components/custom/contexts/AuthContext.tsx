@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
+import { useNavigate } from "react-router";
 import axios from "axios";
 
 type User = {
@@ -43,6 +44,7 @@ export const useAuth = () => {
 const AuthContextProvider = ({ children }: { children: React.ReactNode }) => {
     const [requestStatus, setRequestStatus] = useState<'pending' | 'complete' | 'error'>('pending')
     const [user, setUser] = useState<User | null>(null);
+    const navigate = useNavigate();
     
     useEffect(() => {
 
@@ -77,6 +79,8 @@ const AuthContextProvider = ({ children }: { children: React.ReactNode }) => {
 
         if(data) {
           setUser(data.user);
+          setRequestStatus('complete');
+          navigate("/profile");
         }
 
   } catch (error) {
@@ -93,6 +97,8 @@ const AuthContextProvider = ({ children }: { children: React.ReactNode }) => {
     try {
       await axios.post("/api/v1/auth/logout/browser");
       setUser(null);
+      navigate("/login");
+      
     } catch (error) {
       console.log(error);
     }
