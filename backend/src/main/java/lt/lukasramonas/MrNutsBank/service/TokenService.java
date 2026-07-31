@@ -107,7 +107,15 @@ public class TokenService {
         return refreshTokenRepository.findAll();
     }
 
-    public void deleteRefreshToken(Long id){
-    refreshTokenRepository.deleteById(id);
+    public void deleteRefreshTokenByUser_id(Long userId){
+    refreshTokenRepository.deleteByUser_id(userId);
+    }
+
+    public void deleteRefreshTokenByEmail(String email){
+        refreshTokenRepository.deleteByEmail(email);
+    }
+
+    public void deleteRefreshTokenById(Long id){
+        refreshTokenRepository.deleteById(id);
     }
 }
