@@ -3,6 +3,7 @@ package lt.lukasramonas.MrNutsBank.service;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.transaction.Transactional;
 import lt.lukasramonas.MrNutsBank.dto.LoginDto;
 import lt.lukasramonas.MrNutsBank.dto.RefreshTokenDto;
 import lt.lukasramonas.MrNutsBank.dto.ResponseDto;
@@ -17,19 +18,23 @@ import org.springframework.stereotype.Service;
 import java.util.Map;
 
 @Service
+@Transactional
 public class AuthService {
 
     private final AuthenticationManager authenticationManager;
     private final TokenService tokenService;
+    private final UserServiceImpl userService;
     private final int jwtExpiryMinutes;
     private final int refreshTokenExpiryMinutes;
 
     public AuthService(AuthenticationManager authenticationManager,
                        TokenService tokenService,
+                       UserServiceImpl userService,
                        @Value("${custom.jwt.expiryMinutes}") int jwtExpiryMinutes,
                        @Value("${custom.refreshToken.expiryMinutes}")int refreshTokenExpiryMinutes) {
         this.authenticationManager = authenticationManager;
         this.tokenService = tokenService;
+        this.userService = userService;
         this.jwtExpiryMinutes = jwtExpiryMinutes;
         this.refreshTokenExpiryMinutes = refreshTokenExpiryMinutes;
     }
@@ -52,6 +57,16 @@ public class AuthService {
     public void refreshBrowser(HttpServletRequest request, HttpServletResponse response){
         Cookie refreshToken = WebUtils.getCookie(request, "refreshToken").orElseThrow(RefreshTokenNotFoundException::new);
         doResponseCookies(response, tokenService.refreshToken(refreshToken.getValue()));
+    }
+
+    public void logoutBrowser(HttpServletResponse response, String userEmail) {
+        tokenService.deleteRefreshTokenByEmail(userEmail);
+        removeAuthCookies(response);
+    }
+
+    private void removeAuthCookies(HttpServletResponse response){
+        WebUtils.deleteCookie(response, "jwtToken");
+        WebUtils.deleteCookie(response, "refreshToken");
     }
 
     /**
