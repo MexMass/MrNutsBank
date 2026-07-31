@@ -1,11 +1,15 @@
-
-import RefreshButton from "@/components/custom/RefreshButton";
+import { useAuth } from "@/components/custom/contexts/AuthContext";
 
 const ProfilePage = () => {
+  const { user, logout } = useAuth();
 
   return (
       <>
-        <RefreshButton />
+    <div>
+      <h1>Welcome, {user?.name}</h1>
+      <p>{user?.email}</p>
+      <button onClick={logout}>Log out</button>
+    </div>
       </>
   )
 
