@@ -22,16 +22,13 @@ public class WebUtils {
     }
 
     public static void addCookie(HttpServletResponse response, String cookieKey, String cookieValue, int expiryMinutes) {
-        Cookie cookie = new Cookie(cookieKey, cookieValue);
+        String path;
         if (cookieKey.equals("refreshToken")) {
-            cookie.setPath("/api/v1/auth/refresh");
+            path = "/v1/auth/refresh";
         } else {
-            cookie.setPath("/");
+            path = "/";
         }
-        cookie.setHttpOnly(true);
-        cookie.setSecure(true);
-        cookie.setMaxAge(expiryMinutes * 60);
-        response.addCookie(cookie);
+        response.addHeader("Set-Cookie", cookieKey + "=" + cookieValue +  "; Max-Age="+ expiryMinutes * 60 + "; Path=" + path + "; HttpOnly;");
     }
 
     public static void deleteCookie(HttpServletResponse response, String cookieKey) {
