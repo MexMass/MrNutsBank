@@ -1,5 +1,6 @@
 package lt.lukasramonas.MrNutsBank.config;
 
+import lt.lukasramonas.MrNutsBank.auth.CustomDaoAuthenticationProvider;
 import lt.lukasramonas.MrNutsBank.auth.OAuth2AuthenticationSuccessHandler;
 import lt.lukasramonas.MrNutsBank.config.filters.JwtFilter;
 import lt.lukasramonas.MrNutsBank.config.filters.SecurityFilterChainExceptionHandler;
@@ -71,7 +72,7 @@ public class SecurityConfig{
 
     @Bean
     public AuthenticationManager authenticationManager() throws Exception {
-        DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider(userDetailsService);
+        DaoAuthenticationProvider authProvider = new CustomDaoAuthenticationProvider(userDetailsService);
         authProvider.setPasswordEncoder(new BCryptPasswordEncoder());
         return new ProviderManager(authProvider);
     }
