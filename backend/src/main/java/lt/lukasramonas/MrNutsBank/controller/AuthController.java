@@ -70,11 +70,7 @@ public class AuthController {
 
     @PostMapping("/logout/browser")
     public ResponseEntity<Void> logoutBrowser(HttpServletResponse response, Authentication authentication){
-        if (authentication == null)
-            return ResponseEntity.badRequest().build();
-        else {
-            authService.logoutBrowser(response, (String) authentication.getPrincipal());
-            return ResponseEntity.ok().build();
-        }
+        authService.logoutBrowser(response, authentication);
+        return ResponseEntity.ok().build();
     }
 }
