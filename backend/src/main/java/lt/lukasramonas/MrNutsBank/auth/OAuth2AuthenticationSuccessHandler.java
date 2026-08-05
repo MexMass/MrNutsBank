@@ -20,15 +20,18 @@ public class OAuth2AuthenticationSuccessHandler extends SimpleUrlAuthenticationS
     private final String targetUrl;
     private final int jwtExpiryMinutes;
     private final int refreshTokenExpiryMinutes;
+    private final boolean cookiesSecure;
 
     public OAuth2AuthenticationSuccessHandler(TokenService tokenService,
                                               @Value("${custom.frontend.url}") String targetUrl,
                                               @Value("${custom.jwt.expiryMinutes}") int jwtExpiryMinutes,
-                                              @Value("${custom.refreshToken.expiryMinutes}") int refreshTokenExpiryMinutes) {
+                                              @Value("${custom.refreshToken.expiryMinutes}") int refreshTokenExpiryMinutes,
+                                              @Value("${custom.cookies.secure}") boolean cookiesSecure) {
         this.tokenService = tokenService;
         this.targetUrl = targetUrl;
         this.jwtExpiryMinutes = jwtExpiryMinutes;
         this.refreshTokenExpiryMinutes = refreshTokenExpiryMinutes;
+        this.cookiesSecure = cookiesSecure;
     }
 
     @Override
@@ -36,8 +39,8 @@ public class OAuth2AuthenticationSuccessHandler extends SimpleUrlAuthenticationS
         Map<String, Object> tokens = tokenService.generateTokensForLogin(authentication);
 
         WebUtils.deleteCookie(response, "JSESSIONID");
-        WebUtils.addCookie(response, "jwtToken", (String) tokens.get("jwtToken"), jwtExpiryMinutes);
-        WebUtils.addCookie(response, "refreshToken", (String) tokens.get("refreshToken"), refreshTokenExpiryMinutes);
+        WebUtils.addCookie(response, "jwtToken", (String) tokens.get("jwtToken"), jwtExpiryMinutes, cookiesSecure);
+        WebUtils.addCookie(response, "refreshToken", (String) tokens.get("refreshToken"), refreshTokenExpiryMinutes, cookiesSecure);
 
         getRedirectStrategy().sendRedirect(request, response, targetUrl);
     }
