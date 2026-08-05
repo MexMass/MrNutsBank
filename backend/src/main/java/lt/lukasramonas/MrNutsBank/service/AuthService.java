@@ -59,8 +59,9 @@ public class AuthService {
         doResponseCookies(response, tokenService.refreshToken(refreshToken.getValue()));
     }
 
-    public void logoutBrowser(HttpServletResponse response, String userEmail) {
-        tokenService.deleteRefreshTokenByEmail(userEmail);
+    public void logoutBrowser(HttpServletResponse response, Authentication authentication) {
+        if(authentication != null)
+            tokenService.deleteRefreshTokenByEmail((String) authentication.getPrincipal());
         removeAuthCookies(response);
     }
 
