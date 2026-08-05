@@ -61,7 +61,9 @@ const AuthContextProvider = ({ children }: { children: React.ReactNode }) => {
         } catch (error) {
         console.log(error);
         setRequestStatus('error');
-        refresh();
+        if (axios.isAxiosError<ApiError>(error))
+          console.log(error.response?.data.timestamp + " " + error.response?.data.error);
+        else console.log("Unknown error: " + error);
         }
     };
 
@@ -101,7 +103,9 @@ const AuthContextProvider = ({ children }: { children: React.ReactNode }) => {
       navigate("/login");
       
     } catch (error) {
-      console.log(error);
+      if (axios.isAxiosError<ApiError>(error))
+        console.log(error.response?.data.timestamp + " " + error.response?.data.error);
+      else console.log("Unknown error: " + error);
     }
   };
 
