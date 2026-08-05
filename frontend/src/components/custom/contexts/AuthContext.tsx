@@ -88,11 +88,10 @@ const AuthContextProvider = ({ children }: { children: React.ReactNode }) => {
 
   } catch (error) {
   setRequestStatus('error');
-  if (axios.isAxiosError<ApiError>(error)) {
-    console.log(error.response?.data);
-  } else {
-    console.log("Unknown error: " + error);
-  }
+
+      if (axios.isAxiosError<ApiError>(error))
+        console.log(error.response?.data.timestamp + " " + error.response?.data.error);
+      else console.log("Unknown error: " + error);
 }
   };
 
