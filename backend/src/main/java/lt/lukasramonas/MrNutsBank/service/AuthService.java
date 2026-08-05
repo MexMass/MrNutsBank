@@ -23,20 +23,20 @@ public class AuthService {
 
     private final AuthenticationManager authenticationManager;
     private final TokenService tokenService;
-    private final UserServiceImpl userService;
     private final int jwtExpiryMinutes;
     private final int refreshTokenExpiryMinutes;
+    private final boolean cookiesSecure;
 
     public AuthService(AuthenticationManager authenticationManager,
                        TokenService tokenService,
-                       UserServiceImpl userService,
                        @Value("${custom.jwt.expiryMinutes}") int jwtExpiryMinutes,
-                       @Value("${custom.refreshToken.expiryMinutes}")int refreshTokenExpiryMinutes) {
+                       @Value("${custom.refreshToken.expiryMinutes}") int refreshTokenExpiryMinutes,
+                       @Value("${custom.cookies.secure}") boolean cookiesSecure) {
         this.authenticationManager = authenticationManager;
         this.tokenService = tokenService;
-        this.userService = userService;
         this.jwtExpiryMinutes = jwtExpiryMinutes;
         this.refreshTokenExpiryMinutes = refreshTokenExpiryMinutes;
+        this.cookiesSecure = cookiesSecure;
     }
 
     public ResponseDto login(LoginDto loginDto){
@@ -79,7 +79,7 @@ public class AuthService {
     private void doResponseCookies(HttpServletResponse response, Map<String, Object> tokens){
         WebUtils.deleteCookie(response, "JSESSIONID");
         WebUtils.deleteCookie(response, "jwtToken");
-        WebUtils.addCookie(response, "jwtToken", (String) tokens.get("jwtToken"), jwtExpiryMinutes);
-        WebUtils.addCookie(response, "refreshToken", (String) tokens.get("refreshToken"), refreshTokenExpiryMinutes);
+        WebUtils.addCookie(response, "jwtToken", (String) tokens.get("jwtToken"), jwtExpiryMinutes, cookiesSecure);
+        WebUtils.addCookie(response, "refreshToken", (String) tokens.get("refreshToken"), refreshTokenExpiryMinutes, cookiesSecure);
     }
 }
