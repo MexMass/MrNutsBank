@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { useNavigate } from "react-router";
+import axiosInstance, { setLogoutHandler } from "@/util/AxiosResponseInterceptor";
 import axios from "axios";
 
 type User = {
@@ -20,7 +21,7 @@ type UserLoginData = {
 type ApiError = {
   timestamp: string;
   status: string;
-  error: string; 
+  error: string;
 }
 
 type AuthContextProps = {
@@ -33,8 +34,8 @@ type AuthContextProps = {
 export const AuthContext = createContext<AuthContextProps>({
   user: null,
   requestStatus: 'pending',
-  login: () => {},
-  logout: () => {},
+  login: () => { },
+  logout: () => { },
 });
 
 export const useAuth = () => {
@@ -42,65 +43,61 @@ export const useAuth = () => {
 };
 
 const AuthContextProvider = ({ children }: { children: React.ReactNode }) => {
-    const [requestStatus, setRequestStatus] = useState<'pending' | 'complete' | 'error'>('pending')
-    const [user, setUser] = useState<User | null>(null);
-    const navigate = useNavigate();
-    
-    useEffect(() => {
+  const [requestStatus, setRequestStatus] = useState<'pending' | 'complete' | 'error'>('pending')
+  const [user, setUser] = useState<User | null>(null);
+  const navigate = useNavigate();
+
+  useEffect(() => {
 
     const checkUser = async () => {
-        try {
-            const { data } = await axios.get("/api/v1/user", {
-            withCredentials: true,
+      try {
+        const { data } = await axiosInstance.get("/api/v1/user", {
+          withCredentials: true,
         });
 
-        if(data) {
-            setUser(data.user);
-            setRequestStatus('complete');
+        if (data) {
+          setUser(data.user);
+          setRequestStatus('complete');
         }
-        } catch (error) {
-        console.log(error);
+      } catch (error) {
         setRequestStatus('error');
         if (axios.isAxiosError<ApiError>(error))
           console.log(error.response?.data.timestamp + " " + error.response?.data.error);
         else console.log("Unknown error: " + error);
-        }
+      }
     };
 
     checkUser();
+    setLogoutHandler(logout);
   }, []);
 
   const login = async (userLoginData: UserLoginData) => {
     try {
-      await axios.post("/api/v1/auth/login/browser", userLoginData, {
-        withCredentials: true,
-      });
+      await axiosInstance.post("/api/v1/auth/login/browser", userLoginData);
 
-      const { data } = await axios.get("/api/v1/user", {
-        withCredentials: true,
-      });
+      const { data } = await axiosInstance.get("/api/v1/user");
 
-        if(data) {
-          setUser(data.user);
-          setRequestStatus('complete');
-          navigate("/profile");
-        }
+      if (data) {
+        setUser(data.user);
+        setRequestStatus('complete');
+        navigate("/profile");
+      }
 
-  } catch (error) {
-  setRequestStatus('error');
+    } catch (error) {
+      setRequestStatus('error');
 
       if (axios.isAxiosError<ApiError>(error))
         console.log(error.response?.data.timestamp + " " + error.response?.data.error);
       else console.log("Unknown error: " + error);
-}
+    }
   };
 
   const logout = async () => {
     try {
-      await axios.post("/api/v1/auth/logout/browser");
-      setUser(null);
+      await axiosInstance.post("/api/v1/auth/logout/browser");
       navigate("/login");
-      
+      setUser(null);
+
     } catch (error) {
       if (axios.isAxiosError<ApiError>(error))
         console.log(error.response?.data.timestamp + " " + error.response?.data.error);
