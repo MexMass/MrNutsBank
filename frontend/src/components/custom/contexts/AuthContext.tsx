@@ -73,7 +73,7 @@ const AuthContextProvider = ({ children }: { children: React.ReactNode }) => {
 
   const login = async (userLoginData: UserLoginData) => {
     try {
-      await axiosInstance.post("/api/v1/auth/login/browser", userLoginData);
+      await axiosInstance.post("/api/v1/auth/login", userLoginData);
 
       const { data } = await axiosInstance.get("/api/v1/user");
 
@@ -94,7 +94,7 @@ const AuthContextProvider = ({ children }: { children: React.ReactNode }) => {
 
   const logout = async () => {
     try {
-      await axiosInstance.post("/api/v1/auth/logout/browser");
+      await axiosInstance.post("/api/v1/auth/logout");
       navigate("/login");
       setUser(null);
 
