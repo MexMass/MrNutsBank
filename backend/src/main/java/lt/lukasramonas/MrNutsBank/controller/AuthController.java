@@ -4,8 +4,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lt.lukasramonas.MrNutsBank.dto.LoginDto;
-import lt.lukasramonas.MrNutsBank.dto.RefreshTokenDto;
-import lt.lukasramonas.MrNutsBank.dto.ResponseDto;
 import lt.lukasramonas.MrNutsBank.service.AuthService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -27,33 +25,13 @@ public class AuthController {
     /**
      *
      * @param loginDto LoginDto in request body
-     * @return 200 OK with jwtToken & refreshToken in response body
-     */
-    @PostMapping("/login")
-    public ResponseEntity<ResponseDto> login(@Valid @RequestBody LoginDto loginDto){
-        return ResponseEntity.ok(authService.login(loginDto));
-    }
-
-    /**
-     *
-     * @param loginDto LoginDto in request body
      * @param response HttpServletResponse
      * @return 200 OK with jwtToken & refreshToken httpOnly cookies
      */
-    @PostMapping("/login/browser")
-    public ResponseEntity<Void> loginBrowser(@Valid @RequestBody LoginDto loginDto, HttpServletResponse response){
-        authService.loginBrowser(loginDto, response);
+    @PostMapping("/login")
+    public ResponseEntity<Void> login(@Valid @RequestBody LoginDto loginDto, HttpServletResponse response){
+        authService.login(loginDto, response);
         return ResponseEntity.ok().build();
-    }
-
-    /**
-     *
-     * @param refreshTokenDto RefreshTokenDto in request body
-     * @return 200 OK with jwtToken & refreshToken in response body
-     */
-    @PostMapping("/refresh")
-    public ResponseEntity<ResponseDto> refresh(@Valid @RequestBody RefreshTokenDto refreshTokenDto){
-        return ResponseEntity.ok(authService.refresh(refreshTokenDto));
     }
 
     /**
@@ -62,15 +40,21 @@ public class AuthController {
      * @param response HttpServletResponse
      * @return 200 OK with jwtToken & refreshToken httpOnly cookies
      */
-    @PostMapping("/refresh/browser")
-    public ResponseEntity<Void> refreshBrowser(HttpServletRequest request, HttpServletResponse response){
-        authService.refreshBrowser(request, response);
+    @PostMapping("/refresh")
+    public ResponseEntity<Void> refresh(HttpServletRequest request, HttpServletResponse response){
+        authService.refresh(request, response);
         return ResponseEntity.ok().build();
     }
 
-    @PostMapping("/logout/browser")
-    public ResponseEntity<Void> logoutBrowser(HttpServletResponse response, Authentication authentication){
-        authService.logoutBrowser(response, authentication);
+    /**
+     *
+     * @param response HttpServletResponse
+     * @param authentication Authentication
+     * @return 200 OK after removing jwtToken & refreshToken httpOnly cookies
+     */
+    @PostMapping("/logout")
+    public ResponseEntity<Void> logout(HttpServletResponse response, Authentication authentication){
+        authService.logout(response, authentication);
         return ResponseEntity.ok().build();
     }
 }

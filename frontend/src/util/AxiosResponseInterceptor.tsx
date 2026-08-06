@@ -29,7 +29,7 @@ function createAxiosResponseInterceptor() {
                 */
                 axiosInstance.interceptors.response.eject(interceptor);
 
-                return axiosInstance.post("/api/v1/auth/refresh/browser", null)
+                return axiosInstance.post("/api/v1/auth/refresh")
                     .then(() => {
                         return axiosInstance(error.response.config); // Retry the initial call
                     })

@@ -5,8 +5,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.transaction.Transactional;
 import lt.lukasramonas.MrNutsBank.dto.LoginDto;
-import lt.lukasramonas.MrNutsBank.dto.RefreshTokenDto;
-import lt.lukasramonas.MrNutsBank.dto.ResponseDto;
 import lt.lukasramonas.MrNutsBank.util.WebUtils;
 import lt.lukasramonas.MrNutsBank.util.exceptions.RefreshTokenNotFoundException;
 import org.springframework.beans.factory.annotation.Value;
@@ -39,27 +37,17 @@ public class AuthService {
         this.cookiesSecure = cookiesSecure;
     }
 
-    public ResponseDto login(LoginDto loginDto){
-        Authentication authentication = authenticationManager
-                .authenticate(new UsernamePasswordAuthenticationToken(loginDto.getEmail(), loginDto.getPassword()));
-        return new ResponseDto(200, tokenService.generateTokensForLogin(authentication));
-    }
-
-    public void loginBrowser(LoginDto loginDto, HttpServletResponse response){
+    public void login(LoginDto loginDto, HttpServletResponse response){
          Authentication authentication = authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(loginDto.getEmail(), loginDto.getPassword()));
         doResponseCookies(response, tokenService.generateTokensForLogin(authentication));
     }
 
-    public ResponseDto refresh(RefreshTokenDto refreshTokenDto){
-        return new ResponseDto(200, tokenService.refreshToken(refreshTokenDto.getRefreshToken()));
-    }
-
-    public void refreshBrowser(HttpServletRequest request, HttpServletResponse response){
+    public void refresh(HttpServletRequest request, HttpServletResponse response){
         Cookie refreshToken = WebUtils.getCookie(request, "refreshToken").orElseThrow(RefreshTokenNotFoundException::new);
         doResponseCookies(response, tokenService.refreshToken(refreshToken.getValue()));
     }
 
-    public void logoutBrowser(HttpServletResponse response, Authentication authentication) {
+    public void logout(HttpServletResponse response, Authentication authentication) {
         if(authentication != null)
             tokenService.deleteRefreshTokenByEmail((String) authentication.getPrincipal());
         removeAuthCookies(response);
