@@ -8,7 +8,7 @@ import java.util.Optional;
 
 public class WebUtils {
 
-    // Fetches a cookie from the request
+    // Fetch a cookie from a request
     public static Optional<Cookie> getCookie(HttpServletRequest request, String cookieKey) {
         Cookie[] cookies = request.getCookies();
         if (cookies != null) {
@@ -21,23 +21,37 @@ public class WebUtils {
         return Optional.empty();
     }
 
-    public static void addCookie(HttpServletResponse response, String cookieKey, String cookieValue, int expiryMinutes) {
-        Cookie cookie = new Cookie(cookieKey, cookieValue);
-        if (cookieKey.equals("refreshToken")) {
-            cookie.setPath("/api/v1/auth/refresh");
-        } else {
-            cookie.setPath("/");
-        }
-        cookie.setHttpOnly(true);
-        cookie.setSecure(true);
-        cookie.setMaxAge(expiryMinutes * 60);
-        response.addCookie(cookie);
+    public static void addCookie(HttpServletResponse response, String cookieKey, String cookieValue, int expiryMinutes, boolean secured) {
+        String secureFlag;
+
+        if(secured)
+            secureFlag = "Secure;";
+        else
+            secureFlag = "";
+
+        response.addHeader(
+                "Set-Cookie",
+                cookieKey + "=" + cookieValue +  "; " +
+                        "Max-Age="+ expiryMinutes * 60 + "; " +
+                        "Path=" + getCorrectPath(cookieKey) + "; " +
+                        "HttpOnly; " +
+                        secureFlag);
     }
 
     public static void deleteCookie(HttpServletResponse response, String cookieKey) {
         Cookie cookie = new Cookie(cookieKey, "");
-        cookie.setPath("/");
+        cookie.setPath(getCorrectPath(cookieKey));
         cookie.setMaxAge(0);
         response.addCookie(cookie);
+    }
+
+    private static String getCorrectPath(String cookieKey){
+        String path;
+        if (cookieKey.equals("refreshToken")) {
+            path = "/api/v1/auth/refresh/browser";
+        } else {
+            path = "/";
+        }
+        return path;
     }
 }

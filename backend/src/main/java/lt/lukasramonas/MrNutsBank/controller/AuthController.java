@@ -8,6 +8,7 @@ import lt.lukasramonas.MrNutsBank.dto.RefreshTokenDto;
 import lt.lukasramonas.MrNutsBank.dto.ResponseDto;
 import lt.lukasramonas.MrNutsBank.service.AuthService;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -64,6 +65,12 @@ public class AuthController {
     @PostMapping("/refresh/browser")
     public ResponseEntity<Void> refreshBrowser(HttpServletRequest request, HttpServletResponse response){
         authService.refreshBrowser(request, response);
+        return ResponseEntity.ok().build();
+    }
+
+    @PostMapping("/logout/browser")
+    public ResponseEntity<Void> logoutBrowser(HttpServletResponse response, Authentication authentication){
+        authService.logoutBrowser(response, authentication);
         return ResponseEntity.ok().build();
     }
 }
