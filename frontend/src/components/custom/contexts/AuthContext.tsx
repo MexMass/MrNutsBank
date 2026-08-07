@@ -27,13 +27,17 @@ type ApiError = {
 type AuthContextProps = {
   user: User | null;
   requestStatus: 'pending' | 'complete' | 'error';
+  authError: ApiError | null;
   login: (userLoginData: UserLoginData) => void;
   logout: () => void;
 }
 
+const delay = (ms: number) => new Promise(res => setTimeout(res, ms));
+
 export const AuthContext = createContext<AuthContextProps>({
   user: null,
   requestStatus: 'pending',
+  authError: null,
   login: () => { },
   logout: () => { },
 });
@@ -45,15 +49,14 @@ export const useAuth = () => {
 const AuthContextProvider = ({ children }: { children: React.ReactNode }) => {
   const [requestStatus, setRequestStatus] = useState<'pending' | 'complete' | 'error'>('pending')
   const [user, setUser] = useState<User | null>(null);
+  const [authError, setAuthError] = useState<ApiError | null>(null);
   const navigate = useNavigate();
 
   useEffect(() => {
 
     const checkUser = async () => {
       try {
-        const { data } = await axiosInstance.get("/api/v1/user", {
-          withCredentials: true,
-        });
+        const { data } = await axiosInstance.get("/api/v1/user");
 
         if (data) {
           setUser(data.user);
@@ -81,13 +84,17 @@ const AuthContextProvider = ({ children }: { children: React.ReactNode }) => {
         setUser(data.user);
         setRequestStatus('complete');
         navigate("/profile");
+        await delay(1); // Delay for smoother ui flow (see logout delay comment)
+        setAuthError(null);
       }
 
     } catch (error) {
       setRequestStatus('error');
 
-      if (axios.isAxiosError<ApiError>(error))
+      if (axios.isAxiosError<ApiError>(error) && error.response){
         console.log(error.response?.data.timestamp + " " + error.response?.data.error);
+        setAuthError(error.response.data);
+      }
       else console.log("Unknown error: " + error);
     }
   };
@@ -96,6 +103,7 @@ const AuthContextProvider = ({ children }: { children: React.ReactNode }) => {
     try {
       await axiosInstance.post("/api/v1/auth/logout");
       navigate("/login");
+      await delay(1); // If no delay then user get removed before navigation finished leading to missing user info in ui (weird ui)
       setUser(null);
 
     } catch (error) {
@@ -106,7 +114,7 @@ const AuthContextProvider = ({ children }: { children: React.ReactNode }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ user, requestStatus, login, logout }}>
+    <AuthContext.Provider value={{ user, requestStatus, authError, login, logout }}>
       {children}
     </AuthContext.Provider>
   );
