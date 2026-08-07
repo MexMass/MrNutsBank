@@ -24,7 +24,7 @@ public class AuthExceptionHandler {
 
     @ExceptionHandler(BadCredentialsException.class)
     public ResponseDto handleBadCredentials(BadCredentialsException ex){
-        return new ResponseDto(403, Map.of("error", ex.getMessage()));
+        return new ResponseDto(403, Map.of("error", "Invalid credentials"));
     }
 
     @ExceptionHandler(DisabledException.class)

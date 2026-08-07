@@ -22,16 +22,10 @@ const LoginForm = () => {
 
   const auth = useAuth();
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    try{
-      auth.login(loginDto);
-      return <Navigate to='/profile' />;
-    } catch (error) {
-      console.log(error)
-    }
-
+    await auth.login(loginDto);
   };
 
   const handleInput = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -84,6 +78,10 @@ const LoginForm = () => {
           </Button>
         </div>
       </div>
+
+      {auth.authError !== null ?
+          <p className="text-red-600 text-left text-sm leading-none">{auth.authError?.error}</p>
+        : <></>}
 
       {/* Remember Me and Forgot Password */}
       <div className="flex items-center justify-between gap-y-2">
