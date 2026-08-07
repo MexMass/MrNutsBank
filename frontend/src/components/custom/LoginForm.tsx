@@ -85,6 +85,10 @@ const LoginForm = () => {
         </div>
       </div>
 
+      {auth.authError !== null ?
+          <p className="text-red-600 text-left text-sm leading-none">{auth.authError?.error}</p>
+        : <></>}
+
       {/* Remember Me and Forgot Password */}
       <div className="flex items-center justify-between gap-y-2">
         <div className="flex items-center gap-3">
