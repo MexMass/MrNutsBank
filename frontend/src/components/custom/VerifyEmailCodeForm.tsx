@@ -109,6 +109,7 @@ const VerifyEmailCodeForm = ({ email, goBack }: VerifyEmailCodeFormProps) => {
                                     required
                                     type="text"
                                     name="code"
+                                    maxLength={6}
                                     placeholder="Enter your verification code"
                                     onChange={handleInput}
                                     value={verifyEmailDto.code}
