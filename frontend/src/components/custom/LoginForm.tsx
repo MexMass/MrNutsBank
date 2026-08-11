@@ -40,9 +40,9 @@ const LoginForm = ({ showConfirmEmailForm }: LoginFormProps) => {
   };
 
   useEffect(() => {
-    if(auth.authError?.error === "User is disabled")
+    if (auth.authError?.error === "User is disabled")
       showConfirmEmailForm(loginDto.email);
-      auth.clearAuthError();
+    auth.clearAuthError();
   }, [auth.authError]);
 
   return (

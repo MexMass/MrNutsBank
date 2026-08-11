@@ -39,7 +39,7 @@ const VerifyEmailCodeForm = ({ email, goBack }: VerifyEmailCodeFormProps) => {
             case 'pending':
                 return <ClipLoader size={15} />;
             case 'complete':
-                return <Check size={20}/>;
+                return <Check size={20} />;
             default:
                 return <></>;
         }

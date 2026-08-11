@@ -9,8 +9,8 @@ const LoginPage = () => {
   return (
     <>
       {showConfirmEmailForm ?
-        <VerifyEmailCodeForm email={verifyEmail} goBack={() => {setShowConfirmEmailForm(false)}} />
-        : <LoginForm showConfirmEmailForm={(email: string) => {setShowConfirmEmailForm(true); setVerifyEmail(email)}} />}
+        <VerifyEmailCodeForm email={verifyEmail} goBack={() => { setShowConfirmEmailForm(false) }} />
+        : <LoginForm showConfirmEmailForm={(email: string) => { setShowConfirmEmailForm(true); setVerifyEmail(email) }} />}
     </>
   );
 };
