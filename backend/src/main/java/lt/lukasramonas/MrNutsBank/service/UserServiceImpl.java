@@ -66,6 +66,9 @@ public class UserServiceImpl implements UserService {
 
         User user = findByEmail(verifyEmailDto.getEmail());
 
+        if(user == null)
+            throw new EmailNotFoundException(verifyEmailDto.getEmail());
+
         if(user.isEnabled())
             throw new UserAlreadyEnabledException();
 
