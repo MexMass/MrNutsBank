@@ -1,14 +1,14 @@
-import axios from "axios";
+import axios, { AxiosError } from "axios";
 
 
 const axiosInstance = axios.create({
     withCredentials: true,
 });
 
-let logoutHandler: (() => void) | null = null;
+let setAuthStatusError: (() => void) | null = null;
 
-export function setLogoutHandler(fn: () => void) {
-    logoutHandler = fn;
+export function setAuthStatusErrorHandler(fn: () => void) {
+    setAuthStatusError = fn;
 }
 
 // Add a response interceptor
@@ -31,10 +31,15 @@ function createAxiosResponseInterceptor() {
 
                 return axiosInstance.post("/api/v1/auth/refresh")
                     .then(() => {
-                        return axiosInstance(error.response.config); // Retry the initial call
+                        if (error.response !== undefined)
+                            return axiosInstance(error.response.config); // Retry the initial call
                     })
                     .catch((error2) => {
-                        logoutHandler?.();
+                        if (setAuthStatusError)
+                            setAuthStatusError();
+
+                        // toast.push("Your session has expired").
+                        
                         return Promise.reject(error2);
                     })
                     .finally(createAxiosResponseInterceptor); // Re-attach the interceptor
