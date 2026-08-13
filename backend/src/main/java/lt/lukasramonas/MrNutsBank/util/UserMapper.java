@@ -10,6 +10,7 @@ public class UserMapper {
         user.setName(userDto.getName());
         user.setEmail(userDto.getEmail());
         user.setBio(userDto.getBio());
+        user.setLastLogin(userDto.getLastLogin());
         return user;
     }
 
@@ -18,6 +19,7 @@ public class UserMapper {
         userDto.setName(user.getName());
         userDto.setEmail(user.getEmail());
         userDto.setBio(user.getBio());
+        userDto.setLastLogin(user.getLastLogin());
         return userDto;
     }
 }
