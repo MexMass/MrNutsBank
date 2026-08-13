@@ -5,8 +5,6 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lt.lukasramonas.MrNutsBank.util.ValidationUtil;
 
-import java.sql.Timestamp;
-
 public class UserDto {
 
     @NotBlank(message = "Name is mandatory")
@@ -19,7 +17,6 @@ public class UserDto {
     private String email;
 
     private String bio;
-    private Timestamp lastLogin;
 
     public String getName() {
         return name;
@@ -43,13 +40,5 @@ public class UserDto {
 
     public void setBio(String bio) {
         this.bio = bio;
-    }
-
-    public Timestamp getLastLogin() {
-        return lastLogin;
-    }
-
-    public void setLastLogin(Timestamp lastLogin) {
-        this.lastLogin = lastLogin;
     }
 }
