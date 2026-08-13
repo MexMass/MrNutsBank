@@ -18,7 +18,12 @@ function createAxiosResponseInterceptor() {
         function (response) {
             return response; // Return resposne when status code within range of 2xx
         },
-        function (error) {
+        function (error: AxiosError) {
+
+            if (error.code === "ERR_BAD_RESPONSE") { // If connection to backend fails
+                console.log("Please check your internet connection.");
+            }
+
             if (error.response?.status === 401) {
                 /*
                 * When response code is 401, try to refresh the token.
