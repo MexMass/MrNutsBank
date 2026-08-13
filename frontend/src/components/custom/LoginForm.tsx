@@ -4,8 +4,8 @@ import { useEffect, useState } from "react";
 
 import { EyeIcon, EyeOffIcon } from "lucide-react";
 
+import { Button as AButton } from "@/components/animate-ui/components/buttons/button";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
@@ -47,13 +47,7 @@ const LoginForm = ({ showConfirmEmailForm }: LoginFormProps) => {
 
   return (
     <div className="relative flex h-auto min-h-screen items-center justify-center overflow-x-hidden px-4 py-10 sm:px-6 lg:px-8">
-      <div className="absolute">
-        <AuthBackgroundShape />
-      </div>
-
       <Card className="z-1 w-full border-none shadow-md sm:max-w-lg">
-
-
         <CardHeader className="gap-6">
           <Logo className="gap-3" />
 
@@ -123,29 +117,23 @@ const LoginForm = ({ showConfirmEmailForm }: LoginFormProps) => {
                 : <></>}
 
               {/* Remember Me and Forgot Password */}
-              <div className="flex items-center justify-between gap-y-2">
-                <div className="flex items-center gap-3">
-                  <Checkbox id="rememberMe" className="size-6" />
-                  <Label htmlFor="rememberMe" className="text-muted-foreground">
-                    {" "}
-                    Remember Me
-                  </Label>
-                </div>
-
-                <a href="#" className="hover:underline">
+              <div className="flex items-center justify-end gap-y-2">
+                <Button type="button" variant={"link"} className="cursor-pointer text-base" >
                   Forgot Password?
-                </a>
+                </Button>
               </div>
 
-              <Button className="w-full" type="submit">
+
+
+              <AButton className="w-full" type="submit">
                 Sign in
-              </Button>
+              </AButton>
             </form>
             <p className="text-muted-foreground text-center">
-              New on our platform?{" "}
-              <a href="#" className="text-card-foreground hover:underline">
+              New on our platform?
+              <Button type="button" variant={"link"} className="cursor-pointer text-base px-1">
                 Create an account
-              </a>
+              </Button>
             </p>
 
             <div className="flex items-center gap-4">
