@@ -1,14 +1,14 @@
-import axios from "axios";
+import axios, { AxiosError } from "axios";
 
 
 const axiosInstance = axios.create({
     withCredentials: true,
 });
 
-let logoutHandler: (() => void) | null = null;
+let setAuthStatusError: (() => void) | null = null;
 
-export function setLogoutHandler(fn: () => void) {
-    logoutHandler = fn;
+export function setAuthStatusErrorHandler(fn: () => void) {
+    setAuthStatusError = fn;
 }
 
 // Add a response interceptor
@@ -18,7 +18,12 @@ function createAxiosResponseInterceptor() {
         function (response) {
             return response; // Return resposne when status code within range of 2xx
         },
-        function (error) {
+        function (error: AxiosError) {
+
+            if (error.code === "ERR_BAD_RESPONSE") { // If connection to backend fails
+                console.log("Please check your internet connection.");
+            }
+
             if (error.response?.status === 401) {
                 /*
                 * When response code is 401, try to refresh the token.
@@ -31,10 +36,15 @@ function createAxiosResponseInterceptor() {
 
                 return axiosInstance.post("/api/v1/auth/refresh")
                     .then(() => {
-                        return axiosInstance(error.response.config); // Retry the initial call
+                        if (error.response !== undefined)
+                            return axiosInstance(error.response.config); // Retry the initial call
                     })
                     .catch((error2) => {
-                        logoutHandler?.();
+                        if (setAuthStatusError)
+                            setAuthStatusError();
+
+                        // toast.push("Your session has expired").
+                        
                         return Promise.reject(error2);
                     })
                     .finally(createAxiosResponseInterceptor); // Re-attach the interceptor
