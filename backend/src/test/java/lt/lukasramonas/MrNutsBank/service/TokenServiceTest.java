@@ -6,17 +6,14 @@ import io.jsonwebtoken.security.SignatureException;
 import lt.lukasramonas.MrNutsBank.model.RefreshToken;
 import lt.lukasramonas.MrNutsBank.model.User;
 import lt.lukasramonas.MrNutsBank.repository.RefreshTokenRepository;
-import lt.lukasramonas.MrNutsBank.repository.UserRepository;
 import lt.lukasramonas.MrNutsBank.util.ShaUtils;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.authentication.TestingAuthenticationToken;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.Date;
 import java.util.Map;
@@ -32,7 +29,7 @@ class TokenServiceTest {
     RefreshTokenRepository refreshTokenRepository;
 
     @Mock
-    UserRepository userRepository;
+    UserServiceImpl userService;
 
     @InjectMocks
     TokenService tokenService;
@@ -56,7 +53,7 @@ class TokenServiceTest {
         User user = getValidUser();
         TestingAuthenticationToken authentication = new TestingAuthenticationToken(user, user.getPassword());
 
-        when(userRepository.findByEmail(user.getEmail())).thenReturn(Optional.of(user));
+        when(userService.findByEmail(user.getEmail())).thenReturn(user);
 
         Map<String, Object> tokens = tokenService.generateTokensForLogin(authentication);
 
@@ -104,7 +101,7 @@ class TokenServiceTest {
         User user = getValidUser();
         String refreshToken = "9ab9c720-5ee1-4b37-a824-602998f7d29e";
 
-        when(userRepository.findByEmail(user.getEmail())).thenReturn(Optional.of(user));
+        when(userService.findByEmail(user.getEmail())).thenReturn(user);
         when(refreshTokenRepository.findByToken(ShaUtils.bytesToHex(ShaUtils.digest(refreshToken.getBytes(), "SHA3-256")))).thenReturn(
                 Optional.of(new RefreshToken(refreshToken, new Date(System.currentTimeMillis() + 1000*60*60), getValidUser())));
 
