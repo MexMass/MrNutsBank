@@ -1,21 +1,30 @@
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/animate-ui/components/buttons/button";
 import {
     Card,
     CardContent,
     CardDescription,
+    CardFooter,
     CardHeader,
     CardTitle,
 } from "@/components/ui/card";
 
 import AuthBackgroundShape from "@/assets/svg/auth-background-shape";
 import Logo from "./Logo";
-import { Label } from "../ui/label";
-import { Input } from "../ui/input";
 import { useState } from "react";
 import axiosInstance from "@/util/AxiosResponseInterceptor";
 import axios from "axios";
 import ClipLoader from "react-spinners/ClipLoader";
-import { Check } from "lucide-react";
+import { Check, RefreshCwIcon } from "lucide-react";
+import {
+    Field,
+    FieldLabel,
+} from "@/components/ui/field"
+import {
+    InputOTP,
+    InputOTPGroup,
+    InputOTPSlot,
+} from "@/components/ui/input-otp"
+import { delay } from "@/util/DelayFunction";
 
 type ApiError = {
     timestamp: string;
@@ -29,19 +38,27 @@ type VerifyEmailCodeFormProps = {
 };
 
 const VerifyEmailCodeForm = ({ email, goBack }: VerifyEmailCodeFormProps) => {
-    const [resendRequestStatus, setResendRequestStatus] = useState<'not started' | 'pending' | 'complete'>('not started')
+    const [resendRequestStatus, setResendRequestStatus] = useState<'not started' | 'pending' | 'complete'>('not started');
+    const [sendVerifyStatus, setSendVerifyStatus] = useState<'not started' | 'pending'>('not started');
     const [apiError, setApiError] = useState<ApiError | null>(null);
 
-    const renderSwitch = (param: string) => {
+    const resendRenderSwitch = (param: string) => {
         switch (param) {
             case 'not started':
-                return <></>;
+                return <RefreshCwIcon />;
             case 'pending':
                 return <ClipLoader size={15} />;
             case 'complete':
                 return <Check size={20} />;
-            default:
-                return <></>;
+        }
+    }
+
+    const verifyRenderSwitch = (param: string) => {
+        switch (param) {
+            case 'not started':
+                return "Verify";
+            case 'pending':
+                return <ClipLoader size={15} color="white" />;
         }
     }
 
@@ -50,16 +67,29 @@ const VerifyEmailCodeForm = ({ email, goBack }: VerifyEmailCodeFormProps) => {
         code: "",
     });
 
+    const resendVerify = async () => {
+        setResendRequestStatus("pending");
+        await axiosInstance.post("/api/v1/auth/register/resendVerify", { email })
+        setApiError(null);
+        setVerifyEmailDto(prev => ({ ...prev, code: "" }));
+        setResendRequestStatus("complete");
+        await delay(2500);
+        setResendRequestStatus("not started");
+    };
+
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-
         try {
+            setSendVerifyStatus("pending");
             await axiosInstance.post("/api/v1/auth/register/verify", verifyEmailDto);
+            setSendVerifyStatus("not started");
             goBack();
             console.log("Email have been verified");
             // toast.pushMessage(success, "Email have been verified"); IMPLEMENT THIS
         } catch (error) {
             if (axios.isAxiosError<ApiError>(error) && error.response) {
+                await delay(500);
+                setSendVerifyStatus("not started");
                 console.log(error.response?.data.timestamp + " " + error.response?.data.error);
                 setApiError(error.response.data);
             }
@@ -67,84 +97,65 @@ const VerifyEmailCodeForm = ({ email, goBack }: VerifyEmailCodeFormProps) => {
         }
     };
 
-    const handleInput = (e: React.ChangeEvent<HTMLInputElement>) => {
-        setVerifyEmailDto({ ...verifyEmailDto, [e.target.name]: e.target.value });
-    };
-
-    const resendVerify = async () => {
-        setResendRequestStatus("pending");
-        await axiosInstance.post("/api/v1/auth/register/resendVerify", { email })
-        setResendRequestStatus("complete");
-    };
-
     return (
         <div className="relative flex h-auto min-h-screen items-center justify-center overflow-x-hidden px-4 py-10 sm:px-6 lg:px-8">
-            <div className="absolute">
-                <AuthBackgroundShape />
-            </div>
+            <form onSubmit={handleSubmit} className="contents">
+                <Card className="z-1 w-full border-none shadow-md sm:max-w-lg">
+                    <CardHeader className="gap-6">
+                        <Logo className="gap-3" />
 
-            <Card className="z-1 w-full border-none shadow-md sm:max-w-lg">
-                <CardHeader className="gap-6">
-                    <Logo className="gap-3" />
-                    <div>
-                        <CardTitle className="mb-1.5 text-2xl">
-                            Verify your email
-                        </CardTitle>
-                        <CardDescription className="text-sm p-4">
-                            We have sent a code to
-                            <p className="leading-6 font-bold">{verifyEmailDto.email}</p>
+                        <CardTitle>Verify your login</CardTitle>
+
+                        <CardDescription>
+                            Enter the verification code we sent to your email address:{" "}
+                            <span className="font-medium">{email}</span>.
                         </CardDescription>
-                    </div>
-                </CardHeader>
-
-                <CardContent>
-                    <div className="space-y-4">
-
-                        <form className="space-y-4" onSubmit={handleSubmit}>
-                            <div className="space-y-1">
-                                <Label htmlFor="userEmail" className="leading-5">
+                    </CardHeader>
+                    <CardContent>
+                        <Field>
+                            <div className="flex items-center justify-between">
+                                <FieldLabel htmlFor="otp-verification">
                                     Verification code
-                                </Label>
-                                <Input
-                                    required
-                                    type="text"
-                                    name="code"
-                                    maxLength={6}
-                                    placeholder="Enter your verification code"
-                                    onChange={handleInput}
-                                    value={verifyEmailDto.code}
-                                />
+                                </FieldLabel>
+
+                                <Button variant="outline" type="button" disabled={resendRequestStatus === 'pending' || resendRequestStatus === 'complete'} className="disabled:opacity-100 px-3" onClick={resendVerify}>
+                                    {resendRenderSwitch(resendRequestStatus)}
+                                    Resend Code
+                                </Button>
                             </div>
 
-                            {apiError?.error !== null ?
-                                <p className="text-red-600 text-left text-sm leading-none">{apiError?.error}</p>
+                            <div className="flex justify-center">
+                                <InputOTP maxLength={6} minLength={6} id="otp-verification" type="text" name="code" value={verifyEmailDto.code} onChange={(value) => setVerifyEmailDto(prev => ({ ...prev, code: value }))} required className=" items-center justify-center">
+                                    <InputOTPGroup className="*:data-[slot=input-otp-slot]:h-12 *:data-[slot=input-otp-slot]:w-11 *:data-[slot=input-otp-slot]:text-xl">
+                                        <InputOTPSlot index={0} aria-invalid={apiError !== null} />
+                                        <InputOTPSlot index={2} aria-invalid={apiError !== null} />
+                                        <InputOTPSlot index={1} aria-invalid={apiError !== null} />
+                                        <InputOTPSlot index={3} aria-invalid={apiError !== null} />
+                                        <InputOTPSlot index={4} aria-invalid={apiError !== null} />
+                                        <InputOTPSlot index={5} aria-invalid={apiError !== null} />
+                                    </InputOTPGroup>
+                                </InputOTP>
+                            </div>
+
+                            {apiError !== null ?
+                                <p className="text-red-600 text-center text-sm leading-none">{apiError?.error}</p>
                                 : <></>}
 
-                            <div className="flex items-center">
-                                <p className="text-left text-sm">
-                                    Code expired or lost?
-                                    <Button type="button" variant={"link"} className="px-1 text-blue-600 cursor-pointer hover:text-blue-800" onClick={resendVerify}>
-                                        Let's resend it
-                                    </Button>
-                                </p>
-                                {renderSwitch(resendRequestStatus)}
-                            </div>
-
-                            <div className="flex flex-row justify-center">
-                                <Button type="button" variant="link" onClick={goBack}>
-                                    Back
-                                </Button>
-
-                                <Button className="w-42 ml-6" type="submit">
-                                    Verify
-                                </Button>
-                            </div>
-                        </form>
-
-                    </div>
-                </CardContent>
-            </Card>
-        </div>
+                        </Field>
+                    </CardContent>
+                    <CardFooter>
+                        <Field className="items-center">
+                            <Button type="submit" className="w-full disabled:opacity-100" disabled={sendVerifyStatus === 'pending'}>
+                                {verifyRenderSwitch(sendVerifyStatus)}
+                            </Button>
+                            <Button type="button" variant="link" className="text-sm text-muted-foreground p-0 h-6 w-30!" onClick={goBack}>
+                                Back to login
+                            </Button>
+                        </Field>
+                    </CardFooter>
+                </Card>
+            </form>
+        </div >
     );
 };
 
