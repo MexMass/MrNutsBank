@@ -21,25 +21,29 @@ public class AuthService {
 
     private final AuthenticationManager authenticationManager;
     private final TokenService tokenService;
+    private final UserServiceImpl userService;
     private final int jwtExpiryMinutes;
     private final int refreshTokenExpiryMinutes;
     private final boolean cookiesSecure;
 
     public AuthService(AuthenticationManager authenticationManager,
                        TokenService tokenService,
+                       UserServiceImpl userService,
                        @Value("${custom.jwt.expiryMinutes}") int jwtExpiryMinutes,
                        @Value("${custom.refreshToken.expiryMinutes}") int refreshTokenExpiryMinutes,
                        @Value("${custom.cookies.secure}") boolean cookiesSecure) {
         this.authenticationManager = authenticationManager;
         this.tokenService = tokenService;
+        this.userService = userService;
         this.jwtExpiryMinutes = jwtExpiryMinutes;
         this.refreshTokenExpiryMinutes = refreshTokenExpiryMinutes;
         this.cookiesSecure = cookiesSecure;
     }
 
     public void login(LoginDto loginDto, HttpServletResponse response){
-         Authentication authentication = authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(loginDto.getEmail(), loginDto.getPassword()));
+        Authentication authentication = authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(loginDto.getEmail(), loginDto.getPassword()));
         doResponseCookies(response, tokenService.generateTokensForLogin(authentication));
+        userService.writeLastLogin(loginDto.getEmail());
     }
 
     public void refresh(HttpServletRequest request, HttpServletResponse response){
