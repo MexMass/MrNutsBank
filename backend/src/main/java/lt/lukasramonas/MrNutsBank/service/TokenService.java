@@ -27,18 +27,18 @@ public class TokenService {
     private final String jwtSecret;
     private final int jwtExpiryMinutes;
     private final int refreshTokenExpiryMinutes;
-    private final UserRepository userRepository;
+    private final UserServiceImpl userService;
     private final RefreshTokenRepository refreshTokenRepository;
 
     public TokenService(@Value("${custom.jwt.Secret}") String jwtSecret,
                         @Value("${custom.jwt.expiryMinutes}") int jwtExpiryMinutes,
                         @Value("${custom.refreshToken.expiryMinutes}") int refreshTokenExpiryMinutes,
-                        UserRepository userRepository,
+                        UserServiceImpl userService,
                         RefreshTokenRepository refreshTokenRepository) {
         this.jwtSecret = jwtSecret;
         this.jwtExpiryMinutes = jwtExpiryMinutes;
         this.refreshTokenExpiryMinutes = refreshTokenExpiryMinutes;
-        this.userRepository = userRepository;
+        this.userService = userService;
         this.refreshTokenRepository = refreshTokenRepository;
     }
 
@@ -81,11 +81,16 @@ public class TokenService {
     }
 
     private String generateRefreshToken(String email){
+        User user = userService.findByEmail(email);
+
+        if(user == null)
+            throw new EmailNotFoundException(email);
+
         String token = UUID.randomUUID().toString();
         RefreshToken refreshToken = new RefreshToken(
                 ShaUtils.bytesToHex(ShaUtils.digest(token.getBytes(), "SHA3-256")), // Hash token using SHA3-256
                 new Date(System.currentTimeMillis() + 1000L * 60 * refreshTokenExpiryMinutes), // Refresh token expiry window set to 2 hours
-                userRepository.findByEmail(email).orElseThrow(() -> new EmailNotFoundException(email)));
+                user);
         refreshTokenRepository.save(refreshToken);
         return token;
     }
