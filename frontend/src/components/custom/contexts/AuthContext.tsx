@@ -55,18 +55,11 @@ const AuthContextProvider = ({ children }: { children: React.ReactNode }) => {
   useEffect(() => {
 
     const checkUser = async () => {
-      try {
-        const { data } = await axiosInstance.get("/api/v1/user");
+      const { data } = await axiosInstance.get("/api/v1/user");
 
-        if (data) {
-          setUser(data.user);
-          setRequestStatus('complete');
-        }
-      } catch (error) {
-        setRequestStatus('error');
-        if (axios.isAxiosError<ApiError>(error))
-          console.log(error.response?.data.timestamp + " " + error.response?.data.error);
-        else console.log("Unknown error: " + error);
+      if (data) {
+        setUser(data.user);
+        setRequestStatus('complete');
       }
     };
 
