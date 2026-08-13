@@ -5,13 +5,9 @@ import axios from "axios";
 import { delay } from "@/util/DelayFunction";
 
 type User = {
-  id: string;
   name: string;
-  password: string;
   email: string;
   bio: string;
-  enabled: boolean;
-  role: string;
 }
 
 type UserLoginData = {
