@@ -20,6 +20,8 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.sql.Timestamp;
+import java.time.LocalDateTime;
 import java.util.Date;
 import java.util.List;
 import java.util.Objects;
@@ -191,6 +193,18 @@ public class UserServiceImpl implements UserService {
             emailService.delete(codeEmail);
         } else throw new InvalidEmailCodeException();
 
+    }
+
+    @Override
+    public void writeLastLogin(String email) {
+        User user = findByEmail(email);
+
+        if(user == null)
+            throw new EmailNotFoundException(email);
+
+        user.setLastLogin(Timestamp.valueOf(LocalDateTime.now()));
+
+        userRepository.save(user);
     }
 
     @Override
