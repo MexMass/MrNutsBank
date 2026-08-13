@@ -19,6 +19,7 @@ interface UserService {
     void updateDetails(UserDto userDto);
     void sendChangeEmail(@Valid EmailDto emailDto, Authentication authentication);
     void changeEmail(@Valid VerifyEmailDto verifyEmailDto, Authentication authentication);
+    void writeLastLogin(String email);
     List<UserDto> findAll();
     UserDto findById(Long id);
     User findByEmail(String email);

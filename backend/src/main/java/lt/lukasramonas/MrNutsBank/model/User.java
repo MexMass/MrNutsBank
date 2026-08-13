@@ -1,17 +1,21 @@
 package lt.lukasramonas.MrNutsBank.model;
 
 import jakarta.persistence.*;
+import org.springframework.data.annotation.CreatedDate;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 
+import java.sql.Timestamp;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 
 @Entity
 @Table(name = "users")
+@EntityListeners(AuditingEntityListener.class)
 public class User implements UserDetails, OAuth2User {
 
     @Id
@@ -23,6 +27,9 @@ public class User implements UserDetails, OAuth2User {
     private String bio;
     private boolean enabled;
     private String role;
+    @CreatedDate
+    private Timestamp accountCreated;
+    private Timestamp lastLogin;
 
     public User() {
     }
@@ -106,16 +113,19 @@ public class User implements UserDetails, OAuth2User {
         this.role = role;
     }
 
-    @Override
-    public String toString() {
-        return "User{" +
-                "id=" + id +
-                ", name='" + name + '\'' +
-                ", password='" + password + '\'' +
-                ", email='" + email + '\'' +
-                ", bio='" + bio + '\'' +
-                ", enabled=" + enabled +
-                ", role='" + role + '\'' +
-                '}';
+    public Timestamp getAccountCreated() {
+        return accountCreated;
+    }
+
+    public void setAccountCreated(Timestamp accountCreated) {
+        this.accountCreated = accountCreated;
+    }
+
+    public Timestamp getLastLogin() {
+        return lastLogin;
+    }
+
+    public void setLastLogin(Timestamp lastLogin) {
+        this.lastLogin = lastLogin;
     }
 }
