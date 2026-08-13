@@ -93,17 +93,10 @@ const AuthContextProvider = ({ children }: { children: React.ReactNode }) => {
   };
 
   const logout = async () => {
-    try {
-      await axiosInstance.post("/api/v1/auth/logout");
-      navigate("/login");
-      await delay(1); // If no delay then user get removed before navigation finished leading to missing user info in ui (weird ui)
-      setUser(null);
-
-    } catch (error) {
-      if (axios.isAxiosError<ApiError>(error))
-        console.log(error.response?.data.timestamp + " " + error.response?.data.error);
-      else console.log("Unknown error: " + error);
-    }
+    navigate("/login");
+    await axiosInstance.post("/api/v1/auth/logout");
+    setRequestStatus("pending");
+    setUser(null);
   };
 
   return (
