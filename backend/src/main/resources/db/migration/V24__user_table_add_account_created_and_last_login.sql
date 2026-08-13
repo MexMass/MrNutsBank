@@ -1,0 +1,3 @@
+ALTER TABLE users
+    ADD COLUMN account_created TIMESTAMP NOT NULL DEFAULT '1998-12-04',
+    ADD COLUMN last_login TIMESTAMP;
