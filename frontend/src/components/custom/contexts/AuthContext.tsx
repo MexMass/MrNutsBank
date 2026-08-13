@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { useNavigate } from "react-router";
-import axiosInstance, { setLogoutHandler } from "@/util/AxiosResponseInterceptor";
+import axiosInstance, { setAuthStatusErrorHandler } from "@/util/AxiosResponseInterceptor";
 import axios from "axios";
 
 type User = {
@@ -64,8 +64,12 @@ const AuthContextProvider = ({ children }: { children: React.ReactNode }) => {
     };
 
     checkUser();
-    setLogoutHandler(logout);
+    setAuthStatusErrorHandler(() => { setRequestStatus("error") });
   }, []);
+
+  const clearAuthError = () => {
+    setAuthError(null);
+  }
 
   const login = async (userLoginData: UserLoginData) => {
     try {
@@ -83,8 +87,8 @@ const AuthContextProvider = ({ children }: { children: React.ReactNode }) => {
 
     } catch (error) {
       setRequestStatus('error');
-
-      if (axios.isAxiosError<ApiError>(error) && error.response){
+      
+      if (axios.isAxiosError<ApiError>(error) && error.response) {
         console.log(error.response?.data.timestamp + " " + error.response?.data.error);
         setAuthError(error.response.data);
       }
