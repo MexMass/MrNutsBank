@@ -28,16 +28,16 @@ type AuthContextProps = {
   user: User | null;
   requestStatus: 'pending' | 'complete' | 'error';
   authError: ApiError | null;
+  clearAuthError: () => void;
   login: (userLoginData: UserLoginData) => void;
   logout: () => void;
 }
-
-const delay = (ms: number) => new Promise(res => setTimeout(res, ms));
 
 export const AuthContext = createContext<AuthContextProps>({
   user: null,
   requestStatus: 'pending',
   authError: null,
+  clearAuthError: () => { },
   login: () => { },
   logout: () => { },
 });
@@ -104,7 +104,7 @@ const AuthContextProvider = ({ children }: { children: React.ReactNode }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ user, requestStatus, authError, login, logout }}>
+    <AuthContext.Provider value={{ user, requestStatus, authError, clearAuthError, login, logout }}>
       {children}
     </AuthContext.Provider>
   );
