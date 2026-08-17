@@ -113,7 +113,7 @@ public class UserServiceImpl implements UserService {
         User user = findByEmail(passwordResetDto.getEmail());
 
         if(user == null)
-            throw new EmailNotFoundException(passwordResetDto.getEmail());
+            throw new InvalidEmailCodeException();
 
         CodeEmail codeEmail = emailService.findByUserIdAndType(user.getId(), CodeEmailType.PASSWORD_RESET);
 
