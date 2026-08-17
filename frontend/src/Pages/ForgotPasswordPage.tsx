@@ -98,6 +98,12 @@ const ForgotPasswordPage = () => {
 
     }
 
+    const handleEmailSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        await sendCode(false);
+        setShowPasswordReset(true);
+    }
+
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         try {
@@ -132,13 +138,6 @@ const ForgotPasswordPage = () => {
         else confirmPasswordRef.current?.setCustomValidity('')
     };
 
-    const validateAndSend = () => {
-        if (emailRef.current?.reportValidity()) {
-            sendCode(false);
-            setShowPasswordReset(true);
-        }
-    }
-
     const sendCode = async (resend: boolean) => {
         if (resend) {
             setResendCodeCounter(resendCodeCounter + 1);
@@ -155,7 +154,7 @@ const ForgotPasswordPage = () => {
             setResendCodeStatus("not started");
         } else {
             setSendCodeStatus("pending");
-            await delay(2000);
+            await delay(100);
             await axiosInstance.post("/api/v1/auth/register/forgotPassword", { email: passwordResetDto.email })
             setSendCodeStatus("not started");
         }
@@ -163,37 +162,37 @@ const ForgotPasswordPage = () => {
 
     return (
         <div className="relative flex h-auto min-h-screen items-center justify-center overflow-x-hidden px-4 py-10 sm:px-6 lg:px-8">
-            <form onSubmit={handleSubmit} className="contents">
-                <Card className="z-1 w-full border-none shadow-md sm:max-w-lg">
-                    <CardHeader className="gap-6">
-                        <Logo className="gap-3" />
-                        <CardTitle className="mb-1.5 text-2xl">
-                            Reset password
-                        </CardTitle>
-                        {showPasswordReset
-                            ? <> <CardDescription>
-                                Enter the password reset code we sent to your email address:{" "}
-                                <span className="font-medium">
-                                    {passwordResetDto.email}
-                                </span>
-                            </CardDescription>
-
-                                {resendCodeCounter > 1 ?
-                                    <Alert className="text-left">
-                                        <InfoIcon />
-                                        <AlertTitle>Hold on</AlertTitle>
-                                        <AlertDescription>
-                                            Accounts which dont have a verified email won't be sent a code.
-                                        </AlertDescription>
-                                    </Alert>
-                                    : <></>
-                                }
-                            </>
-                            : <></>}
-                    </CardHeader>
+            <Card className="z-1 w-full border-none shadow-md sm:max-w-lg">
+                <CardHeader className="gap-6">
+                    <Logo className="gap-3" />
+                    <CardTitle className="mb-1.5 text-2xl">
+                        Reset password
+                    </CardTitle>
                     {showPasswordReset
-                        ?
-                        <CardContent>
+                        ? <> <CardDescription>
+                            Enter the password reset code we sent to your email address:{" "}
+                            <span className="font-medium">
+                                {passwordResetDto.email}
+                            </span>
+                        </CardDescription>
+
+                            {resendCodeCounter > 1 ?
+                                <Alert className="text-left">
+                                    <InfoIcon />
+                                    <AlertTitle>Hold on</AlertTitle>
+                                    <AlertDescription>
+                                        Accounts which dont have a verified email won't be sent a code.
+                                    </AlertDescription>
+                                </Alert>
+                                : <></>
+                            }
+                        </>
+                        : <></>}
+                </CardHeader>
+                {showPasswordReset
+                    ?
+                    <CardContent>
+                        <form onSubmit={handleSubmit} className="contents">
                             <Field>
                                 <div className="flex items-center justify-between">
                                     <FieldLabel htmlFor="otp-verification">
@@ -282,9 +281,11 @@ const ForgotPasswordPage = () => {
                                 </div>
 
                             </Field>
-                        </CardContent>
+                        </form>
+                    </CardContent>
 
-                        : <CardContent>
+                    : <CardContent>
+                        <form onSubmit={handleEmailSubmit} className="contents">
                             <div className="space-y-4">
                                 <div className="space-y-1">
                                     <Label htmlFor="userEmail" className="leading-5">
@@ -299,7 +300,6 @@ const ForgotPasswordPage = () => {
                                         maxLength={254}
                                         placeholder="Enter your email"
                                         onChange={handleInput}
-                                        value={passwordResetDto.email}
                                     />
                                 </div>
 
@@ -308,14 +308,14 @@ const ForgotPasswordPage = () => {
                                         Back
                                     </Button>
 
-                                    <Button className="w-42 ml-6" type="button" onClick={validateAndSend}>
+                                    <Button className="w-42 ml-6" type="submit">
                                         {sendCodeRenderSwitch(sendCodeStatus)}
                                     </Button>
                                 </div>
                             </div>
-                        </CardContent>}
-                </Card>
-            </form>
+                        </form>
+                    </CardContent>}
+            </Card>
         </div>
     );
 };
