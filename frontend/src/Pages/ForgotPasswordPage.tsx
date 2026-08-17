@@ -18,6 +18,7 @@ import ClipLoader from "react-spinners/ClipLoader";
 import { delay } from "@/util/DelayFunction";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import axios from "axios";
+import Logo from "../components/custom/Logo";
 
 type ApiError = {
     timestamp: string;
@@ -165,6 +166,7 @@ const ForgotPasswordPage = () => {
             <form onSubmit={handleSubmit} className="contents">
                 <Card className="z-1 w-full border-none shadow-md sm:max-w-lg">
                     <CardHeader className="gap-6">
+                        <Logo className="gap-3" />
                         <CardTitle className="mb-1.5 text-2xl">
                             Reset password
                         </CardTitle>
@@ -217,6 +219,10 @@ const ForgotPasswordPage = () => {
                                     </InputOTP>
                                 </div>
 
+                                {apiError !== null && apiError.error === 'Email code is invalid' ?
+                                    <p className="text-red-600 text-center text-sm leading-none">{apiError?.error}</p>
+                                    : <></>}
+
                                 {/* Password */}
                                 <div className="w-full space-y-1">
                                     <Label htmlFor="password" className="leading-5">
@@ -261,7 +267,7 @@ const ForgotPasswordPage = () => {
                                     <></>
                                     : <p className="text-red-600 text-left text-sm leading-none">Passwords don't match!</p>}
 
-                                {apiError !== null ?
+                                {apiError !== null && apiError.error !== 'Email code is invalid' ?
                                     <p className="text-red-600 text-center text-sm leading-none">{apiError?.error}</p>
                                     : <></>}
 
