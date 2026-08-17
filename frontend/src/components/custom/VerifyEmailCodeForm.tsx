@@ -8,7 +8,6 @@ import {
     CardTitle,
 } from "@/components/ui/card";
 
-import AuthBackgroundShape from "@/assets/svg/auth-background-shape";
 import Logo from "./Logo";
 import { useState } from "react";
 import axiosInstance from "@/util/AxiosResponseInterceptor";
