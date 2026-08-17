@@ -99,16 +99,12 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public void forgotPassword(String email){
-
         User user = findByEmail(email);
 
-        if(user == null)
-            throw new EmailNotFoundException(email);
-
-        if(!user.isEnabled())
-            throw new DisabledException("User is disabled");
-
-        emailService.sendForgotPasswordEmail(user);
+        if(user == null || !user.isEnabled())
+            System.out.println("Cannot send forgotPassword for user " + user + ". Either user is null or is not enabled.");
+        else
+            emailService.sendForgotPasswordEmail(user);
     }
 
     @Override
