@@ -287,6 +287,24 @@ const ForgotPasswordPage = () => {
                                     <p className="text-red-600 text-center text-sm leading-none">{apiError?.error}</p>
                                     : <></>}
 
+                                <div className="flex flex-row justify-center">
+                                    <Button type="button" variant="link" onClick={goBack}>
+                                        Back
+                                    </Button>
+
+                                    <Button className="w-42 ml-6" type="submit">
+                                        {submitRenderSwitch(submitOtpStatus)}
+                                    </Button>
+                                </div>
+
+                            </Field>
+                        </form>
+                    </CardContent>}
+
+                {showPasswordReset &&
+                    <CardContent>
+                        <form onSubmit={handleSubmit} className="contents">
+                            <Field data-invalid={apiError !== null}>
                                 {/* Password */}
                                 <div className="w-full space-y-1">
                                     <Label htmlFor="password" className="leading-5">
@@ -327,13 +345,11 @@ const ForgotPasswordPage = () => {
                                     </div>
                                 </div>
 
-                                {passwordsMatch || passwordFields.confirmPassword === '' ?
-                                    <></>
-                                    : <p className="text-red-600 text-left text-sm leading-none">Passwords don't match!</p>}
+                                {!passwordsMatch && passwordFields.confirmPassword !== '' &&
+                                    <p className="text-red-600 text-left text-sm leading-none">Passwords don't match!</p>}
 
-                                {apiError !== null && apiError.error !== 'Email code is invalid' ?
-                                    <p className="text-red-600 text-center text-sm leading-none">{apiError?.error}</p>
-                                    : <></>}
+                                {apiError !== null && apiError.error !== 'Email code is invalid' &&
+                                    <p className="text-red-600 text-center text-sm leading-none">{apiError?.error}</p>}
 
                                 <div className="flex flex-row justify-center">
                                     <Button type="button" variant="link" onClick={goBack}>
@@ -346,38 +362,6 @@ const ForgotPasswordPage = () => {
                                 </div>
 
                             </Field>
-                        </form>
-                    </CardContent>
-
-                    : <CardContent>
-                        <form onSubmit={handleEmailSubmit} className="contents">
-                            <div className="space-y-4">
-                                <div className="space-y-1">
-                                    <Label htmlFor="userEmail" className="leading-5">
-                                        Email
-                                    </Label>
-                                    <Input
-                                        required
-                                        ref={emailRef}
-                                        type="email"
-                                        name="email"
-                                        minLength={12}
-                                        maxLength={254}
-                                        placeholder="Enter your email"
-                                        onChange={handleInput}
-                                    />
-                                </div>
-
-                                <div className="flex flex-row justify-center">
-                                    <Button type="button" variant="link" onClick={() => navigate('/login')}>
-                                        Back
-                                    </Button>
-
-                                    <Button className="w-42 ml-6" type="submit">
-                                        {sendCodeRenderSwitch(sendCodeStatus)}
-                                    </Button>
-                                </div>
-                            </div>
                         </form>
                     </CardContent>}
             </Card>
