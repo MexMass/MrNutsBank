@@ -274,8 +274,8 @@ const ForgotPasswordPage = () => {
                                     <InputOTP maxLength={6} minLength={6} id="otp-verification" type="text" name="code" value={passwordResetDto.code} onChange={(value) => handleInput({target: {name: 'code', value: value}} as React.ChangeEvent<HTMLInputElement>)} required className=" items-center justify-center">
                                         <InputOTPGroup className="*:data-[slot=input-otp-slot]:h-12 *:data-[slot=input-otp-slot]:w-11 *:data-[slot=input-otp-slot]:text-xl">
                                             <InputOTPSlot index={0} aria-invalid={apiError !== null} />
-                                            <InputOTPSlot index={2} aria-invalid={apiError !== null} />
                                             <InputOTPSlot index={1} aria-invalid={apiError !== null} />
+                                            <InputOTPSlot index={2} aria-invalid={apiError !== null} />
                                             <InputOTPSlot index={3} aria-invalid={apiError !== null} />
                                             <InputOTPSlot index={4} aria-invalid={apiError !== null} />
                                             <InputOTPSlot index={5} aria-invalid={apiError !== null} />
