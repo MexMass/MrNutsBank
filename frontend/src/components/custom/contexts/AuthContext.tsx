@@ -96,7 +96,7 @@ const AuthContextProvider = ({ children }: { children: React.ReactNode }) => {
   const logout = async () => {
     navigate("/login");
     await axiosInstance.post("/api/v1/auth/logout");
-    setRequestStatus("pending");
+    setRequestStatus("error");
     setUser(null);
   };
 

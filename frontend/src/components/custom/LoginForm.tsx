@@ -13,7 +13,8 @@ import { useAuth } from "./contexts/AuthContext";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
 import Logo from "./Logo";
 import { Separator } from "../ui/separator";
-import AuthBackgroundShape from "@/assets/svg/auth-background-shape";
+import ClipLoader from "react-spinners/ClipLoader";
+import { useNavigate } from "react-router";
 
 type LoginFormProps = {
   showConfirmEmailForm: (email: string) => void;
@@ -21,18 +22,30 @@ type LoginFormProps = {
 
 const LoginForm = ({ showConfirmEmailForm }: LoginFormProps) => {
   const [isVisible, setIsVisible] = useState(false);
+  const [requestStatus, setRequestStatus] = useState<'not started' | 'pending'>('not started');
+  const navigate = useNavigate();
 
   const [loginDto, setLoginDto] = useState({
     email: "",
     password: "",
   });
 
+  const loginRenderSwitch = (param: string) => {
+    switch (param) {
+      case 'not started':
+        return 'Sign in';
+      case 'pending':
+        return <ClipLoader size={15} color="white" />;
+    }
+  }
+
   const auth = useAuth();
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-
-    auth.login(loginDto);
+    setRequestStatus("pending");
+    await auth.login(loginDto);
+    setRequestStatus("not started");
   };
 
   const handleInput = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -40,9 +53,10 @@ const LoginForm = ({ showConfirmEmailForm }: LoginFormProps) => {
   };
 
   useEffect(() => {
-    if (auth.authError?.error === "User is disabled")
+    if (auth.authError?.error === "User is disabled") {
       showConfirmEmailForm(loginDto.email);
-    auth.clearAuthError();
+      auth.clearAuthError();
+    }
   }, [auth.authError]);
 
   return (
@@ -118,15 +132,13 @@ const LoginForm = ({ showConfirmEmailForm }: LoginFormProps) => {
 
               {/* Remember Me and Forgot Password */}
               <div className="flex items-center justify-end gap-y-2">
-                <Button type="button" variant={"link"} className="cursor-pointer text-base" >
+                <Button type="button" variant={"link"} className="cursor-pointer text-base" onClick={() => navigate("/forgotPassword")}>
                   Forgot Password?
                 </Button>
               </div>
 
-
-
-              <AButton className="w-full" type="submit">
-                Sign in
+              <AButton className="w-full disabled:opacity-100" type="submit" disabled={requestStatus === 'pending'}>
+                {loginRenderSwitch(requestStatus)}
               </AButton>
             </form>
             <p className="text-muted-foreground text-center">

@@ -64,19 +64,22 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public void verifyEmail(VerifyEmailDto verifyEmailDto) {
+    public void verifyEmail(EmailCodeDto emailCodeDto) {
 
-        User user = findByEmail(verifyEmailDto.getEmail());
+        User user = findByEmail(emailCodeDto.getEmail());
 
         if(user == null)
-            throw new EmailNotFoundException(verifyEmailDto.getEmail());
+            throw new EmailNotFoundException(emailCodeDto.getEmail());
 
         if(user.isEnabled())
             throw new UserAlreadyEnabledException();
 
         CodeEmail codeEmail = emailService.findByUserIdAndType(user.getId(), CodeEmailType.EMAIL_VERIFY);
 
-        if(Objects.equals(codeEmail.getCode(), verifyEmailDto.getCode())) {
+        if(codeEmail == null)
+            throw new EmailNotFoundException(emailCodeDto.getEmail());
+
+        if(Objects.equals(codeEmail.getCode(), emailCodeDto.getCode())) {
 
             if(codeEmail.getExpiryDate().before(new Date(System.currentTimeMillis())))
                 throw new CodeEmailExpiredException();
@@ -98,17 +101,29 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public void forgotPassword(String email){
-
-        User user = findByEmail(email);
+    public void checkCode(EmailCodeDto emailCodeDto, CodeEmailType codeType) {
+        User user = findByEmail(emailCodeDto.getEmail());
 
         if(user == null)
-            throw new EmailNotFoundException(email);
+            throw new InvalidEmailCodeException();
 
-        if(!user.isEnabled())
-            throw new DisabledException("User is disabled");
+        CodeEmail codeEmail = emailService.findByUserIdAndType(user.getId(), codeType);
 
-        emailService.sendForgotPasswordEmail(user);
+        if(codeEmail == null || !emailCodeDto.getCode().equals(codeEmail.getCode()) || !codeType.equals(codeEmail.getType()))
+            throw new InvalidEmailCodeException();
+
+        if(codeEmail.getExpiryDate().before(new Date(System.currentTimeMillis())))
+            throw new CodeEmailExpiredException();
+    }
+
+    @Override
+    public void forgotPassword(String email){
+        User user = findByEmail(email);
+
+        if(user == null || !user.isEnabled())
+            System.out.println("Cannot send forgotPassword for user " + user + ". Either user is null or is not enabled.");
+        else
+            emailService.sendForgotPasswordEmail(user);
     }
 
     @Override
@@ -117,7 +132,7 @@ public class UserServiceImpl implements UserService {
         User user = findByEmail(passwordResetDto.getEmail());
 
         if(user == null)
-            throw new EmailNotFoundException(passwordResetDto.getEmail());
+            throw new InvalidEmailCodeException();
 
         CodeEmail codeEmail = emailService.findByUserIdAndType(user.getId(), CodeEmailType.PASSWORD_RESET);
 
@@ -174,21 +189,18 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public void changeEmail(VerifyEmailDto verifyEmailDto, Authentication authentication) {
+    public void changeEmail(EmailCodeDto emailCodeDto, Authentication authentication) {
         String currentEmail = (String) authentication.getPrincipal();
         User user = userRepository.findByEmail(currentEmail).orElseThrow(() -> new EmailNotFoundException(currentEmail));
 
-        if(user == null)
-            throw new EmailNotFoundException(currentEmail);
-
         CodeEmail codeEmail = emailService.findByUserIdAndType(user.getId(), CodeEmailType.EMAIL_VERIFY);
 
-        if(codeEmail != null && codeEmail.getCode().equals(verifyEmailDto.getCode())) {
+        if(codeEmail != null && codeEmail.getCode().equals(emailCodeDto.getCode())) {
 
             if(codeEmail.getExpiryDate().before(new Date(System.currentTimeMillis())))
                 throw new CodeEmailExpiredException();
 
-            user.setEmail(verifyEmailDto.getEmail());
+            user.setEmail(emailCodeDto.getEmail());
             userRepository.save(user);
             emailService.delete(codeEmail);
         } else throw new InvalidEmailCodeException();

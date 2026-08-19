@@ -2,7 +2,7 @@ package lt.lukasramonas.MrNutsBank.dto;
 
 import jakarta.validation.constraints.NotBlank;
 
-public class VerifyEmailDto {
+public class EmailCodeDto {
 
     @NotBlank(message = "Email is mandatory")
     private String email;

@@ -15,9 +15,12 @@ public class CodeEmail {
     private String code;
     private Date expiryDate;
 
-    @OneToOne
-    @JoinColumn(name = "user_id", referencedColumnName = "id")
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", referencedColumnName = "id", insertable = false, updatable = false)
     private User user;
+
+    @Column(name = "user_id")
+    private Long userId;
 
     @Enumerated(EnumType.STRING)
     private CodeEmailType type;
@@ -25,10 +28,10 @@ public class CodeEmail {
     public CodeEmail() {
     }
 
-    public CodeEmail(String code, Date expiryDate, User user, CodeEmailType type) {
+    public CodeEmail(String code, Date expiryDate, Long userId, CodeEmailType type) {
         this.code = code;
         this.expiryDate = expiryDate;
-        this.user = user;
+        this.userId = userId;
         this.type = type;
     }
 
@@ -58,6 +61,14 @@ public class CodeEmail {
 
     public void setUser(User user) {
         this.user = user;
+    }
+
+    public Long getUserId() {
+        return userId;
+    }
+
+    public void setUserId(Long userId) {
+        this.userId = userId;
     }
 
     public CodeEmailType getType() {

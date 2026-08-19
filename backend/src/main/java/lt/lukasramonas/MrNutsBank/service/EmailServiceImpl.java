@@ -41,7 +41,7 @@ public class EmailServiceImpl implements EmailService {
             throw new IllegalArgumentException("User not present. Cannot send reset password email");
 
         String code = UUID.randomUUID().toString().substring(0, 6);
-        CodeEmail codeEmail = new CodeEmail(code, new Date(System.currentTimeMillis() + 1000L * 60 * expiryMinutes), user, type);
+        CodeEmail codeEmail = new CodeEmail(code, new Date(System.currentTimeMillis() + 1000L * 60 * expiryMinutes), user.getId(), type);
         codeEmailRepository.save(codeEmail);
 
         SimpleMailMessage message = new SimpleMailMessage();
