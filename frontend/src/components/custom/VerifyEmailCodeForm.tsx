@@ -102,13 +102,16 @@ const VerifyEmailCodeForm = ({ email, goBack }: VerifyEmailCodeFormProps) => {
                 <Card className="z-1 w-full border-none shadow-md sm:max-w-lg">
                     <CardHeader className="gap-6">
                         <Logo className="gap-3" />
+                        <div>
+                            <CardTitle className="mb-1.5 text-xl">
+                                Verify your login
+                            </CardTitle>
 
-                        <CardTitle>Verify your login</CardTitle>
-
-                        <CardDescription>
-                            Enter the verification code we sent to your email address:{" "}
-                            <span className="font-medium">{email}</span>.
-                        </CardDescription>
+                            <CardDescription>
+                                Enter the verification code we sent to your email address:{" "}
+                                <span className="font-medium">{email}</span>.
+                            </CardDescription>
+                        </div>
                     </CardHeader>
                     <CardContent>
                         <Field>
