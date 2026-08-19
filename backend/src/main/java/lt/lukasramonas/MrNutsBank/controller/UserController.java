@@ -48,8 +48,8 @@ public class UserController {
     }
 
     @PostMapping("/changeEmail")
-    public ResponseEntity<ResponseDto> changeEmail(@RequestBody @Valid VerifyEmailDto verifyEmailDto, Authentication authentication){
-        userService.changeEmail(verifyEmailDto, authentication);
+    public ResponseEntity<ResponseDto> changeEmail(@RequestBody @Valid EmailCodeDto emailCodeDto, Authentication authentication){
+        userService.changeEmail(emailCodeDto, authentication);
         return ResponseEntity.status(200).body(
                 new ResponseDto(200, Map.of("message", "Email changed")));
     }
