@@ -98,6 +98,22 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    public void checkCode(EmailCodeDto emailCodeDto, CodeEmailType codeType) {
+        User user = findByEmail(emailCodeDto.getEmail());
+
+        if(user == null)
+            throw new InvalidEmailCodeException();
+
+        CodeEmail codeEmail = emailService.findByUserIdAndType(user.getId(), codeType);
+
+        if(codeEmail == null || !emailCodeDto.getCode().equals(codeEmail.getCode()) || !codeType.equals(codeEmail.getType()))
+            throw new InvalidEmailCodeException();
+
+        if(codeEmail.getExpiryDate().before(new Date(System.currentTimeMillis())))
+            throw new CodeEmailExpiredException();
+    }
+
+    @Override
     public void forgotPassword(String email){
         User user = findByEmail(email);
 
