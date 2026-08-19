@@ -39,9 +39,11 @@ type PasswordFields = {
 
 const ForgotPasswordPage = () => {
     const [showPasswordReset, setShowPasswordReset] = useState<boolean>(false);
+    const [showOtp, setShowOtp] = useState<boolean>(false);
     const [apiError, setApiError] = useState<ApiError | null>(null);
     const [submitStatus, setSubmitStatus] = useState<'not started' | 'pending'>('not started');
     const [sendCodeStatus, setSendCodeStatus] = useState<'not started' | 'pending'>('not started');
+    const [submitOtpStatus, setSubmitOtpStatus] = useState<'not started' | 'pending'>('not started');
     const [resendCodeStatus, setResendCodeStatus] = useState<'not started' | 'pending' | 'complete'>('not started');
     const [resendCodeCounter, setResendCodeCounter] = useState(0);
     const [passwordsMatch, setPasswordsMatch] = useState(true);
@@ -127,12 +129,14 @@ const ForgotPasswordPage = () => {
         e.preventDefault();
         try {
             setSubmitStatus("pending");
+            setApiError(null);
             await axiosInstance.post("/api/v1/auth/register/resetPassword", passwordResetDto);
             setSubmitStatus("not started");
             navigate('/login');
             // toast.pushMessage(success, "Password has been changed successfully"); IMPLEMENT THIS
         } catch (error) {
             if (axios.isAxiosError<ApiError>(error) && error.response) {
+                console.log(error.response.data)
                 await delay(500);
                 setSubmitStatus("not started");
                 setApiError(error.response.data);
@@ -145,13 +149,14 @@ const ForgotPasswordPage = () => {
         if (e.target.name !== 'confirmPassword')
             setPasswordResetDto({ ...passwordResetDto, [e.target.name]: e.target.value });
 
+        if (apiError)
+            setApiError(null)
+
+        // Password matches logic
         const updatedPasswordFields = ({ ...passwordFields, [e.target.name]: e.target.value })
         setPasswordFields(updatedPasswordFields);
-
         const updatedPasswordsMatch = updatedPasswordFields.password === updatedPasswordFields.confirmPassword;
-
         setPasswordsMatch(updatedPasswordsMatch);
-
         if (!updatedPasswordsMatch)
             confirmPasswordRef.current?.setCustomValidity("Passwords don't match!")
         else confirmPasswordRef.current?.setCustomValidity('')
@@ -252,7 +257,7 @@ const ForgotPasswordPage = () => {
 
                 {showOtp &&
                     <CardContent>
-                        <form onSubmit={handleSubmit} className="contents">
+                        <form onSubmit={handleOtpSubmit} className="contents">
                             <Field>
                                 <div className="flex items-center justify-between">
                                     <FieldLabel htmlFor="otp-verification">
@@ -266,7 +271,7 @@ const ForgotPasswordPage = () => {
                                 </div>
 
                                 <div className="flex justify-center">
-                                    <InputOTP maxLength={6} minLength={6} id="otp-verification" type="text" name="code" value={passwordResetDto.code} onChange={(value) => setPasswordResetDto(prev => ({ ...prev, code: value }))} required className=" items-center justify-center">
+                                    <InputOTP maxLength={6} minLength={6} id="otp-verification" type="text" name="code" value={passwordResetDto.code} onChange={(value) => handleInput({target: {name: 'code', value: value}} as React.ChangeEvent<HTMLInputElement>)} required className=" items-center justify-center">
                                         <InputOTPGroup className="*:data-[slot=input-otp-slot]:h-12 *:data-[slot=input-otp-slot]:w-11 *:data-[slot=input-otp-slot]:text-xl">
                                             <InputOTPSlot index={0} aria-invalid={apiError !== null} />
                                             <InputOTPSlot index={2} aria-invalid={apiError !== null} />
