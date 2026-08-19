@@ -91,6 +91,7 @@ const ForgotPasswordPage = () => {
 
     const goBack = () => {
         setShowPasswordReset(false);
+        setShowOtp(false);
         setApiError(null);
         setPasswordsMatch(true);
         setPasswordFields({ password: '', confirmPassword: '' });
@@ -101,7 +102,25 @@ const ForgotPasswordPage = () => {
     const handleEmailSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         await sendCode(false);
-        setShowPasswordReset(true);
+        setShowOtp(true)
+    }
+
+    const handleOtpSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        try {
+            setSubmitOtpStatus("pending")
+            await delay(100);
+            await axiosInstance.post("/api/v1/auth/register/check/forgotPassword", { email: passwordResetDto.email, code: passwordResetDto.code })
+            setShowOtp(false)
+            setShowPasswordReset(true);
+            setResendCodeCounter(0);
+            setSubmitOtpStatus("not started")
+        } catch (error) {
+            setSubmitOtpStatus("not started")
+            if (axios.isAxiosError<ApiError>(error) && error.response) {
+                setApiError(error.response.data);
+            }
+        }
     }
 
     const handleSubmit = async (e: React.FormEvent) => {
@@ -165,32 +184,73 @@ const ForgotPasswordPage = () => {
             <Card className="z-1 w-full border-none shadow-md sm:max-w-lg">
                 <CardHeader className="gap-6">
                     <Logo className="gap-3" />
-                    <CardTitle className="mb-1.5 text-2xl">
-                        Reset password
-                    </CardTitle>
-                    {showPasswordReset
-                        ? <> <CardDescription>
-                            Enter the password reset code we sent to your email address:{" "}
-                            <span className="font-medium">
-                                {passwordResetDto.email}
-                            </span>
-                        </CardDescription>
+                    <div>
+                        <CardTitle className="mb-1.5 text-xl">
+                            Reset password
+                        </CardTitle>
+                        {!showOtp && !showPasswordReset &&
+                            <CardDescription>
+                                Please enter your email. You will receive a code to set a new password.
+                            </CardDescription>}
+                        {showOtp &&
+                            <>
+                                <CardDescription>
+                                    Enter the password reset code we sent to your email address:{" "}
+                                    <span className="font-medium">
+                                        {passwordResetDto.email}
+                                    </span>
+                                </CardDescription>
 
-                            {resendCodeCounter > 1 ?
-                                <Alert className="text-left">
-                                    <InfoIcon />
-                                    <AlertTitle>Hold on</AlertTitle>
-                                    <AlertDescription>
-                                        Accounts which dont have a verified email won't be sent a code.
-                                    </AlertDescription>
-                                </Alert>
-                                : <></>
-                            }
-                        </>
-                        : <></>}
+                                {resendCodeCounter > 1 &&
+                                    <Alert className="text-left">
+                                        <InfoIcon />
+                                        <AlertTitle>Hold on</AlertTitle>
+                                        <AlertDescription>
+                                            Accounts which dont have a verified email won't be sent a code.
+                                        </AlertDescription>
+                                    </Alert>}
+                            </>}
+                        {showPasswordReset &&
+                            <CardDescription>
+                                Create and confirm a new password for the account.
+                            </CardDescription>}
+                    </div>
                 </CardHeader>
-                {showPasswordReset
-                    ?
+
+                {!showOtp && !showPasswordReset &&
+                    <CardContent>
+                        <form onSubmit={handleEmailSubmit} className="contents">
+                            <div className="space-y-4">
+                                <div className="space-y-1">
+                                    <Label htmlFor="userEmail" className="leading-5">
+                                        Email
+                                    </Label>
+                                    <Input
+                                        required
+                                        ref={emailRef}
+                                        type="email"
+                                        name="email"
+                                        minLength={12}
+                                        maxLength={254}
+                                        placeholder="Enter your email"
+                                        onChange={handleInput}
+                                    />
+                                </div>
+
+                                <div className="flex flex-row justify-center">
+                                    <Button type="button" variant="link" onClick={() => navigate('/login')}>
+                                        Back
+                                    </Button>
+
+                                    <Button className="w-42 ml-6" type="submit">
+                                        {sendCodeRenderSwitch(sendCodeStatus)}
+                                    </Button>
+                                </div>
+                            </div>
+                        </form>
+                    </CardContent>}
+
+                {showOtp &&
                     <CardContent>
                         <form onSubmit={handleSubmit} className="contents">
                             <Field>
