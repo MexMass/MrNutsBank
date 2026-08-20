@@ -19,6 +19,7 @@ import { delay } from "@/util/DelayFunction";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import axios from "axios";
 import Logo from "../components/custom/Logo";
+import { toast } from "sonner";
 
 type ApiError = {
     timestamp: string;
@@ -133,7 +134,7 @@ const ForgotPasswordPage = () => {
             await axiosInstance.post("/api/v1/auth/register/resetPassword", passwordResetDto);
             setSubmitStatus("not started");
             navigate('/login');
-            // toast.pushMessage(success, "Password has been changed successfully"); IMPLEMENT THIS
+            toast.success("Password has been changed successfully", {position: "top-center", duration: 5000})
         } catch (error) {
             if (axios.isAxiosError<ApiError>(error) && error.response) {
                 console.log(error.response.data)
