@@ -67,7 +67,7 @@ public class UserServiceImpl implements UserService {
         User user = findByEmail(emailCodeDto.getEmail());
 
         if(user == null)
-            throw new EmailNotFoundException(emailCodeDto.getEmail());
+            throw new InvalidEmailCodeException();
 
         if(user.isEnabled())
             throw new UserAlreadyEnabledException();
@@ -75,7 +75,7 @@ public class UserServiceImpl implements UserService {
         CodeEmail codeEmail = emailService.findByUserIdAndType(user.getId(), CodeEmailType.EMAIL_VERIFY);
 
         if(codeEmail == null)
-            throw new EmailNotFoundException(emailCodeDto.getEmail());
+            throw new InvalidEmailCodeException();
 
         if(Objects.equals(codeEmail.getCode(), emailCodeDto.getCode())) {
 
