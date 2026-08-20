@@ -24,6 +24,7 @@ import {
     InputOTPSlot,
 } from "@/components/ui/input-otp"
 import { delay } from "@/util/DelayFunction";
+import { toast } from "sonner";
 
 type ApiError = {
     timestamp: string;
@@ -76,15 +77,22 @@ const VerifyEmailCodeForm = ({ email, goBack }: VerifyEmailCodeFormProps) => {
         setResendRequestStatus("not started");
     };
 
+    const handleInput = (e: React.ChangeEvent<HTMLInputElement>) => {
+        setVerifyEmailDto({ ...verifyEmailDto, [e.target.name]: e.target.value });
+
+        if (apiError)
+            setApiError(null)
+    };
+
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         try {
             setSendVerifyStatus("pending");
+            setApiError(null);
             await axiosInstance.post("/api/v1/auth/register/verify", verifyEmailDto);
             setSendVerifyStatus("not started");
             goBack();
-            console.log("Email have been verified");
-            // toast.pushMessage(success, "Email have been verified"); IMPLEMENT THIS
+            toast.success("Email has been verified", { position: "top-center", duration: 5000 })
         } catch (error) {
             if (axios.isAxiosError<ApiError>(error) && error.response) {
                 await delay(500);
@@ -127,7 +135,7 @@ const VerifyEmailCodeForm = ({ email, goBack }: VerifyEmailCodeFormProps) => {
                             </div>
 
                             <div className="flex justify-center">
-                                <InputOTP maxLength={6} minLength={6} id="otp-verification" type="text" name="code" value={verifyEmailDto.code} onChange={(value) => setVerifyEmailDto(prev => ({ ...prev, code: value }))} required className=" items-center justify-center">
+                                <InputOTP maxLength={6} minLength={6} id="otp-verification" type="text" name="code" value={verifyEmailDto.code} onChange={(value) => handleInput({target: {name: "code", value: value}} as React.ChangeEvent<HTMLInputElement>)} required className=" items-center justify-center">
                                     <InputOTPGroup className="*:data-[slot=input-otp-slot]:h-12 *:data-[slot=input-otp-slot]:w-11 *:data-[slot=input-otp-slot]:text-xl">
                                         <InputOTPSlot index={0} aria-invalid={apiError !== null} />
                                         <InputOTPSlot index={2} aria-invalid={apiError !== null} />
