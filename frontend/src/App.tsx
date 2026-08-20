@@ -7,6 +7,7 @@ import ProtectedRoute from "./components/custom/ProtectedRoute";
 import HomePage from "./Pages/HomePage";
 import AuthContextProvider from "./components/custom/contexts/AuthContext";
 import ForgotPasswordPage from "./Pages/ForgotPasswordPage";
+import { Toaster } from "./components/ui/sonner";
 
 function App() {
   useEffect(() => {
@@ -27,6 +28,7 @@ function App() {
           </Routes>
         </AuthContextProvider>
       </BrowserRouter>
+      <Toaster />
     </>
   );
 }
