@@ -23,7 +23,7 @@ type ApiError = {
 
 type AuthContextProps = {
   user: User | null;
-  requestStatus: 'pending' | 'complete' | 'error';
+  authStatus: 'pending' | 'authenticated' | 'unauthenticated';
   authError: ApiError | null;
   clearAuthError: () => void;
   login: (userLoginData: UserLoginData) => void;
@@ -32,7 +32,7 @@ type AuthContextProps = {
 
 export const AuthContext = createContext<AuthContextProps>({
   user: null,
-  requestStatus: 'pending',
+  authStatus: 'pending',
   authError: null,
   clearAuthError: () => { },
   login: () => { },
@@ -44,7 +44,7 @@ export const useAuth = () => {
 };
 
 const AuthContextProvider = ({ children }: { children: React.ReactNode }) => {
-  const [requestStatus, setRequestStatus] = useState<'pending' | 'complete' | 'error'>('pending')
+  const [authStatus, setAuthStatus] = useState<'pending' | 'authenticated' | 'unauthenticated'>('pending')
   const [user, setUser] = useState<User | null>(null);
   const [authError, setAuthError] = useState<ApiError | null>(null);
   const navigate = useNavigate();
@@ -56,12 +56,12 @@ const AuthContextProvider = ({ children }: { children: React.ReactNode }) => {
 
       if (data) {
         setUser(data.user);
-        setRequestStatus('complete');
+        setAuthStatus('authenticated');
       }
     };
 
     checkUser();
-    setAuthStatusErrorHandler(() => { setRequestStatus("error") });
+    setAuthStatusErrorHandler(() => { setAuthStatus('unauthenticated') });
   }, []);
 
   const clearAuthError = () => {
@@ -76,14 +76,14 @@ const AuthContextProvider = ({ children }: { children: React.ReactNode }) => {
 
       if (data) {
         setUser(data.user);
-        setRequestStatus('complete');
+        setAuthStatus('authenticated');
         navigate("/profile");
         await delay(1); // Delay for smoother ui flow (see logout delay comment)
         setAuthError(null);
       }
 
     } catch (error) {
-      setRequestStatus('error');
+      setAuthStatus('unauthenticated');
       
       if (axios.isAxiosError<ApiError>(error) && error.response) {
         console.log(error.response?.data.timestamp + " " + error.response?.data.error);
@@ -96,12 +96,12 @@ const AuthContextProvider = ({ children }: { children: React.ReactNode }) => {
   const logout = async () => {
     navigate("/login");
     await axiosInstance.post("/api/v1/auth/logout");
-    setRequestStatus("error");
+    setAuthStatus("unauthenticated");
     setUser(null);
   };
 
   return (
-    <AuthContext.Provider value={{ user, requestStatus, authError, clearAuthError, login, logout }}>
+    <AuthContext.Provider value={{ user, authStatus, authError, clearAuthError, login, logout }}>
       {children}
     </AuthContext.Provider>
   );

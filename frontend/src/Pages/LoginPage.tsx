@@ -12,12 +12,12 @@ const LoginPage = () => {
   const auth = useAuth();
 
   useEffect(() => {
-    if (auth.requestStatus === 'complete')
+    if (auth.authStatus === 'authenticated')
       navigate('/profile');
-  }, [auth.requestStatus])
+  }, [auth.authStatus])
 
 
-  if (auth.requestStatus === "pending" || auth.requestStatus === 'complete') {
+  if (auth.authStatus === "pending" || auth.authStatus === 'authenticated') {
     return <ClipLoader />
   }
 

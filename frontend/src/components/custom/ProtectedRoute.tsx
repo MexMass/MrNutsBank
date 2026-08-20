@@ -10,12 +10,12 @@ const ProtectedRoute: React.FC<{
   const auth = useAuth();
 
   useEffect(() =>{
-    if(auth.requestStatus === 'error')
+    if(auth.authStatus === 'unauthenticated')
       auth.logout();
-  },[auth.requestStatus])
+  },[auth.authStatus])
 
   // check the request status
-  if (auth.requestStatus === 'pending' || auth.requestStatus === 'error') {
+  if (auth.authStatus === 'pending' || auth.authStatus === 'unauthenticated') {
     return <ClipLoader />
   }
 
