@@ -2,10 +2,7 @@ package lt.lukasramonas.MrNutsBank.service;
 
 import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
-import lt.lukasramonas.MrNutsBank.dto.EmailDto;
-import lt.lukasramonas.MrNutsBank.dto.PasswordResetDto;
-import lt.lukasramonas.MrNutsBank.dto.UserDto;
-import lt.lukasramonas.MrNutsBank.dto.VerifyEmailDto;
+import lt.lukasramonas.MrNutsBank.dto.*;
 import lt.lukasramonas.MrNutsBank.model.CodeEmail;
 import lt.lukasramonas.MrNutsBank.model.OldPassword;
 import lt.lukasramonas.MrNutsBank.model.User;
@@ -41,21 +38,22 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public User register(UserDto userDto, boolean enabled) {
+    public User register(RegisterDto registerDto, boolean enabled) {
 
         String password = null;
 
-        if(userDto.getPassword() != null)
-             password = new BCryptPasswordEncoder(12).encode(userDto.getPassword());
+        if(registerDto.getPassword() != null)
+             password = new BCryptPasswordEncoder(12).encode(registerDto.getPassword());
 
-        userDto.setPassword(password);
+        registerDto.setPassword(password);
 
-        userDto.setEnabled(enabled);
-        userDto.setRole("USER");
+        registerDto.setEnabled(enabled);
+        registerDto.setRole("USER");
 
-        User user = userRepository.save(UserMapper.toUser(userDto));
+        User user = userRepository.save(UserMapper.registerDtoToUser(registerDto));
 
-        oldPasswordRepository.save(new OldPassword(password, user));
+        if(registerDto.getPassword() != null)
+            oldPasswordRepository.save(new OldPassword(password, user));
 
         if(!enabled)
             emailService.sendVerificationEmail(user);

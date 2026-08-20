@@ -1,9 +1,9 @@
 package lt.lukasramonas.MrNutsBank.service;
 
+import lt.lukasramonas.MrNutsBank.dto.RegisterDto;
 import lt.lukasramonas.MrNutsBank.model.User;
 import lt.lukasramonas.MrNutsBank.util.OAuth2Util;
 import lt.lukasramonas.MrNutsBank.auth.common.CustomAbstractOAuth2UserInfo;
-import lt.lukasramonas.MrNutsBank.dto.UserDto;
 import lt.lukasramonas.MrNutsBank.util.exceptions.OAuth0ProviderNoEmailException;
 import org.springframework.security.oauth2.client.userinfo.DefaultOAuth2UserService;
 import org.springframework.security.oauth2.client.userinfo.OAuth2UserRequest;
@@ -44,13 +44,13 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
     }
 
     private User registerNewOAuthUser(CustomAbstractOAuth2UserInfo customAbstractOAuth2UserInfo) {
-        UserDto userDto = new UserDto();
-        userDto.setName(customAbstractOAuth2UserInfo.getName());
+        RegisterDto registerDto = new RegisterDto();
+        registerDto.setName(customAbstractOAuth2UserInfo.getName());
 
-        userDto.setEmail(customAbstractOAuth2UserInfo.getEmail());
+        registerDto.setEmail(customAbstractOAuth2UserInfo.getEmail());
 
 //        userDto.setImageUrl(customAbstractOAuth2UserInfo.getImageUrl()); // FUTURE IMPLEMENTATION
 
-        return userService.register(userDto, true);
+        return userService.register(registerDto, true);
     }
 }
