@@ -1,10 +1,10 @@
 package lt.lukasramonas.MrNutsBank.controller;
 
 import jakarta.validation.Valid;
+import lt.lukasramonas.MrNutsBank.dto.EmailCodeDto;
 import lt.lukasramonas.MrNutsBank.dto.EmailDto;
 import lt.lukasramonas.MrNutsBank.dto.ResponseDto;
 import lt.lukasramonas.MrNutsBank.dto.UserDto;
-import lt.lukasramonas.MrNutsBank.dto.VerifyEmailDto;
 import lt.lukasramonas.MrNutsBank.service.UserServiceImpl;
 import lt.lukasramonas.MrNutsBank.util.UserMapper;
 import org.springframework.http.ResponseEntity;
