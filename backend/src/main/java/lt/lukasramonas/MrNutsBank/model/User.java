@@ -128,4 +128,19 @@ public class User implements UserDetails, OAuth2User {
     public void setLastLogin(Timestamp lastLogin) {
         this.lastLogin = lastLogin;
     }
+
+    @Override
+    public String toString() {
+        return "User{" +
+                "id=" + id +
+                ", name='" + name + '\'' +
+                ", password='" + password + '\'' +
+                ", email='" + email + '\'' +
+                ", bio='" + bio + '\'' +
+                ", enabled=" + enabled +
+                ", role='" + role + '\'' +
+                ", accountCreated=" + accountCreated +
+                ", lastLogin=" + lastLogin +
+                '}';
+    }
 }
