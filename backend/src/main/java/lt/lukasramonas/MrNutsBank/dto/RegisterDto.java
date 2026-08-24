@@ -5,8 +5,6 @@ import lt.lukasramonas.MrNutsBank.util.ValidationUtil;
 
 public class RegisterDto {
 
-    private Long id;
-
     @NotBlank(message = "Name is mandatory")
     @Size(min = 6, max = 32)
     private String name;
@@ -19,18 +17,6 @@ public class RegisterDto {
     @Pattern(regexp = ValidationUtil.emailPattern, message = "Invalid Email pattern")
     @Size(min = 12, max = 254)
     private String email;
-
-    private String bio;
-    private boolean enabled;
-    private String role;
-
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
 
     public String getName() {
         return name;
@@ -54,29 +40,5 @@ public class RegisterDto {
 
     public void setEmail(String email) {
         this.email = email;
-    }
-
-    public String getBio() {
-        return bio;
-    }
-
-    public void setBio(String bio) {
-        this.bio = bio;
-    }
-
-    public boolean isEnabled() {
-        return enabled;
-    }
-
-    public void setEnabled(boolean enabled) {
-        this.enabled = enabled;
-    }
-
-    public String getRole() {
-        return role;
-    }
-
-    public void setRole(String role) {
-        this.role = role;
     }
 }
