@@ -8,6 +8,7 @@ import HomePage from "./Pages/HomePage";
 import AuthContextProvider from "./components/custom/contexts/AuthContext";
 import ForgotPasswordPage from "./Pages/ForgotPasswordPage";
 import { Toaster } from "./components/ui/sonner";
+import SignUpPage from "./Pages/SignUpPage";
 
 function App() {
   useEffect(() => {
@@ -22,6 +23,7 @@ function App() {
             <Route path="/" element={<HomePage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/forgotPassword" element={<ForgotPasswordPage />} />
+            <Route path="/signup" element={<SignUpPage />} />
             <Route element={<ProtectedRoute />}>
               <Route path="/profile" element={<ProfilePage />} />
             </Route>
