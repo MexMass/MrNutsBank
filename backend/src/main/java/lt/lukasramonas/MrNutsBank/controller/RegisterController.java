@@ -44,13 +44,13 @@ public class RegisterController {
     @PostMapping("/available/name")
     public ResponseEntity<ResponseDto> nameAvailable(@Valid @RequestBody NameDto nameDto){
         return ResponseEntity.ok(
-                new ResponseDto(200, Map.of("name-available",!ValidationUtil.validEmail(nameDto.getName()) && userService.findByName(nameDto.getName()) == null)));
+                new ResponseDto(200, Map.of("available", ValidationUtil.validName(nameDto.getName()) && userService.findByName(nameDto.getName()) == null)));
     }
 
     @PostMapping("/available/email")
     public ResponseEntity<ResponseDto> emailAvailable(@Valid @RequestBody EmailDto emailDto){
         return ResponseEntity.ok(
-                new ResponseDto(200, Map.of("email-available", ValidationUtil.validEmail(emailDto.getEmail()) && userService.findByEmail(emailDto.getEmail()) == null)));
+                new ResponseDto(200, Map.of("available", ValidationUtil.validEmail(emailDto.getEmail()) && userService.findByEmail(emailDto.getEmail()) == null)));
     }
 
     @PostMapping("/forgotPassword")
