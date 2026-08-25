@@ -151,7 +151,7 @@ const LoginForm = ({ showConfirmEmailForm }: LoginFormProps) => {
             </form>
             <p className="text-muted-foreground text-center">
               New on our platform?
-              <Button type="button" variant={"link"} className="cursor-pointer text-base px-1">
+              <Button type="button" variant={"link"} className="cursor-pointer text-base px-1" onClick={() => {navigate("/signup"); auth.clearAuthError()}}>
                 Create an account
               </Button>
             </p>
