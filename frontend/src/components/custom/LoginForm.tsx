@@ -49,6 +49,9 @@ const LoginForm = ({ showConfirmEmailForm }: LoginFormProps) => {
   };
 
   const handleInput = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (auth.authError !== null) {
+      auth.clearAuthError();
+    }
     setLoginDto({ ...loginDto, [e.target.name]: e.target.value });
   };
 
