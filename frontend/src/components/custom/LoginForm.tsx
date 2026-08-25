@@ -15,6 +15,7 @@ import Logo from "./Logo";
 import { Separator } from "../ui/separator";
 import ClipLoader from "react-spinners/ClipLoader";
 import { useNavigate } from "react-router";
+import { Field } from "../ui/field";
 
 type LoginFormProps = {
   showConfirmEmailForm: (email: string) => void;
@@ -85,49 +86,53 @@ const LoginForm = ({ showConfirmEmailForm }: LoginFormProps) => {
 
             <form className="space-y-4" onSubmit={handleSubmit}>
               {/* Email */}
-              <div className="space-y-1">
-                <Label htmlFor="userEmail" className="leading-5">
-                  Email address
-                </Label>
-                <Input
-                  required
-                  type="email"
-                  name="email"
-                  placeholder="Enter your email address"
-                  onChange={handleInput}
-                  value={loginDto.email}
-                />
-              </div>
-
-              {/* Password */}
-              <div className="w-full space-y-1">
-                <Label htmlFor="password" className="leading-5">
-                  Password
-                </Label>
-                <div className="relative">
+              <Field data-invalid={auth.authError !== null}>
+                <div className="space-y-1">
+                  <Label htmlFor="userEmail" className="leading-5">
+                    Email address
+                  </Label>
                   <Input
                     required
-                    type={isVisible ? "text" : "password"}
-                    name="password"
-                    placeholder="••••••••••••••••"
+                    type="email"
+                    name="email"
+                    placeholder="Enter your email address"
                     onChange={handleInput}
-                    value={loginDto.password}
-                    className="pr-9"
+                    value={loginDto.email}
                   />
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => setIsVisible((prevState) => !prevState)}
-                    className="text-muted-foreground focus-visible:ring-ring/50 absolute inset-y-0 right-0 rounded-l-none hover:bg-transparent"
-                  >
-                    {isVisible ? <EyeOffIcon /> : <EyeIcon />}
-                    <span className="sr-only">
-                      {isVisible ? "Hide password" : "Show password"}
-                    </span>
-                  </Button>
                 </div>
-              </div>
+              </Field>
+
+              {/* Password */}
+              <Field data-invalid={auth.authError !== null}>
+                <div className="w-full space-y-1">
+                  <Label htmlFor="password" className="leading-5">
+                    Password
+                  </Label>
+                  <div className="relative">
+                    <Input
+                      required
+                      type={isVisible ? "text" : "password"}
+                      name="password"
+                      placeholder="••••••••••••••••"
+                      onChange={handleInput}
+                      value={loginDto.password}
+                      className="pr-9"
+                    />
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => setIsVisible((prevState) => !prevState)}
+                      className="text-muted-foreground focus-visible:ring-ring/50 absolute inset-y-0 right-0 rounded-l-none hover:bg-transparent"
+                    >
+                      {isVisible ? <EyeOffIcon /> : <EyeIcon />}
+                      <span className="sr-only">
+                        {isVisible ? "Hide password" : "Show password"}
+                      </span>
+                    </Button>
+                  </div>
+                </div>
+              </Field>
 
               {auth.authError !== null && auth.authError.error !== "User is disabled" ?
                 <p className="text-red-600 text-left text-sm leading-none">{auth.authError?.error}</p>
