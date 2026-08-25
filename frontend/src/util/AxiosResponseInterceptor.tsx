@@ -1,4 +1,5 @@
 import axios, { AxiosError } from "axios";
+import { toast } from "sonner";
 
 
 const axiosInstance = axios.create({
@@ -21,7 +22,7 @@ function createAxiosResponseInterceptor() {
         function (error: AxiosError) {
 
             if (error.code === "ERR_BAD_RESPONSE") { // If connection to backend fails
-                console.log("Please check your internet connection.");
+                toast.error("Connection to backend not available", { position: "top-center", duration: 5000 })
             }
 
             if (error.response?.status === 401) {
@@ -43,8 +44,8 @@ function createAxiosResponseInterceptor() {
                         if (setAuthStatusError)
                             setAuthStatusError();
 
-                        // toast.push("Your session has expired").
-                        
+                        toast.error("Your session has expired", { position: "top-center", duration: 5000 })
+
                         return Promise.reject(error2);
                     })
                     .finally(createAxiosResponseInterceptor); // Re-attach the interceptor
