@@ -12,6 +12,10 @@ public class ValidationUtil {
                 .matches();
     }
 
+    public static boolean validName(String name){
+        return name.trim().length() >= 3;
+    }
+
     public static boolean matchesPattern(String statement, String pattern){
         return Pattern.compile(pattern)
                 .matcher(statement)
