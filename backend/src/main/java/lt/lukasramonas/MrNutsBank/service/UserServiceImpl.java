@@ -47,10 +47,11 @@ public class UserServiceImpl implements UserService {
 
         registerDto.setPassword(password);
 
-        registerDto.setEnabled(enabled);
-        registerDto.setRole("USER");
-
         User user = userRepository.save(UserMapper.registerDtoToUser(registerDto));
+
+        user.setName(user.getName().trim());
+        user.setEnabled(enabled);
+        user.setRole("USER");
 
         if(registerDto.getPassword() != null)
             oldPasswordRepository.save(new OldPassword(password, user));
