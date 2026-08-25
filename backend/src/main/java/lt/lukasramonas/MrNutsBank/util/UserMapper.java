@@ -8,13 +8,9 @@ public class UserMapper {
 
     public static User registerDtoToUser(RegisterDto registerDto){
         User user = new User();
-        user.setId(registerDto.getId());
         user.setName(registerDto.getName());
         user.setPassword(registerDto.getPassword());
         user.setEmail(registerDto.getEmail());
-        user.setBio(registerDto.getBio());
-        user.setEnabled(registerDto.isEnabled());
-        user.setRole(registerDto.getRole());
         return user;
     }
 
