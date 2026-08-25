@@ -48,7 +48,6 @@ const ForgotPasswordPage = () => {
     const [resendCodeStatus, setResendCodeStatus] = useState<'not started' | 'pending' | 'complete'>('not started');
     const [resendCodeCounter, setResendCodeCounter] = useState(0);
     const [passwordsMatch, setPasswordsMatch] = useState(true);
-    const emailRef = useRef<HTMLInputElement>(null);
     const confirmPasswordRef = useRef<HTMLInputElement>(null);
     const navigate = useNavigate();
 
@@ -228,12 +227,11 @@ const ForgotPasswordPage = () => {
                         <form onSubmit={handleEmailSubmit} className="contents">
                             <div className="space-y-4">
                                 <div className="space-y-1">
-                                    <Label htmlFor="userEmail" className="leading-5">
+                                    <Label htmlFor="email" className="leading-5">
                                         Email
                                     </Label>
                                     <Input
                                         required
-                                        ref={emailRef}
                                         type="email"
                                         name="email"
                                         minLength={12}
@@ -260,7 +258,7 @@ const ForgotPasswordPage = () => {
                     <CardContent>
                         <form onSubmit={handleOtpSubmit} className="contents">
                             <Field>
-                                <div className="flex items-center justify-between">
+                                <div className="flex justify-between">
                                     <FieldLabel htmlFor="otp-verification">
                                         Code
                                     </FieldLabel>
