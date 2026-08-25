@@ -6,7 +6,7 @@ import lt.lukasramonas.MrNutsBank.util.ValidationUtil;
 public class RegisterDto {
 
     @NotBlank(message = "Name is mandatory")
-    @Size(min = 6, max = 32)
+    @Size(min = 3, max = 32)
     private String name;
 
     @NotBlank(message = "Password is mandatory")
