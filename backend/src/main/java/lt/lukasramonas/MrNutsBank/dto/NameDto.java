@@ -6,7 +6,7 @@ import jakarta.validation.constraints.Size;
 public class NameDto {
 
     @NotBlank(message = "Name is mandatory")
-    @Size(min = 6, max = 32)
+    @Size(min = 3, max = 32)
     private String name;
 
     public String getName() {
