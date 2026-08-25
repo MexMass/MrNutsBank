@@ -138,9 +138,9 @@ const LoginForm = ({ showConfirmEmailForm }: LoginFormProps) => {
                 <p className="text-red-600 text-left text-sm leading-none">{auth.authError?.error}</p>
                 : <></>}
 
-              {/* Remember Me and Forgot Password */}
+              {/* Forgot Password */}
               <div className="flex items-center justify-end gap-y-2">
-                <Button type="button" variant={"link"} className="cursor-pointer text-base" onClick={() => navigate("/forgotPassword")}>
+                <Button type="button" variant={"link"} className="cursor-pointer text-base" onClick={() => {navigate("/forgotPassword"); auth.clearAuthError()}}>
                   Forgot Password?
                 </Button>
               </div>
