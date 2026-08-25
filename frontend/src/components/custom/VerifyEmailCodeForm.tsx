@@ -117,7 +117,7 @@ const VerifyEmailCodeForm = ({ email, goBack }: VerifyEmailCodeFormProps) => {
 
                             <CardDescription>
                                 Enter the verification code we sent to your email address:{" "}
-                                <span className="font-medium">{email}</span>.
+                                <span className="font-medium">{email}</span>
                             </CardDescription>
                         </div>
                     </CardHeader>
