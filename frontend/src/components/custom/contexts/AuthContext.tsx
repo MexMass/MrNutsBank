@@ -3,6 +3,7 @@ import { useNavigate } from "react-router";
 import axiosInstance, { setAuthStatusErrorHandler } from "@/util/AxiosResponseInterceptor";
 import axios from "axios";
 import { delay } from "@/util/DelayFunction";
+import { toast } from "sonner";
 
 type User = {
   name: string;
@@ -52,59 +53,70 @@ const AuthContextProvider = ({ children }: { children: React.ReactNode }) => {
   useEffect(() => {
 
     const checkUser = async () => {
-      const { data } = await axiosInstance.get("/api/v1/user");
+      try {
+        const { data } = await axios.get("/api/v1/user", { withCredentials: true });
 
-      if (data) {
-        setUser(data.user);
-        setAuthStatus('authenticated');
+        if (data) {
+          setUser(data.user);
+          setAuthStatus('authenticated');
+        }
+      } catch (error) {
+        setAuthStatus('unauthenticated');
+        if (axios.isAxiosError<ApiError>(error)) {
+          if (error.code === "ERR_BAD_RESPONSE") { // If connection to backend fails
+            toast.error("Connection to backend not available", { position: "top-center", duration: 5000 })
+          }
+        }
+        else console.log("Unknown error: " + error);
       }
     };
 
-    checkUser();
-    setAuthStatusErrorHandler(() => { setAuthStatus('unauthenticated') });
+
+checkUser();
+setAuthStatusErrorHandler(() => { setAuthStatus('unauthenticated') });
   }, []);
 
-  const clearAuthError = () => {
-    setAuthError(null);
-  }
+const clearAuthError = () => {
+  setAuthError(null);
+}
 
-  const login = async (userLoginData: UserLoginData) => {
-    try {
-      await axiosInstance.post("/api/v1/auth/login", userLoginData);
+const login = async (userLoginData: UserLoginData) => {
+  try {
+    await axiosInstance.post("/api/v1/auth/login", userLoginData);
 
-      const { data } = await axiosInstance.get("/api/v1/user");
+    const { data } = await axiosInstance.get("/api/v1/user");
 
-      if (data) {
-        setUser(data.user);
-        setAuthStatus('authenticated');
-        navigate("/profile");
-        await delay(1); // Delay for smoother ui flow (see logout delay comment)
-        setAuthError(null);
-      }
-
-    } catch (error) {
-      setAuthStatus('unauthenticated');
-      
-      if (axios.isAxiosError<ApiError>(error) && error.response) {
-        console.log(error.response?.data.timestamp + " " + error.response?.data.error);
-        setAuthError(error.response.data);
-      }
-      else console.log("Unknown error: " + error);
+    if (data) {
+      setUser(data.user);
+      setAuthStatus('authenticated');
+      navigate("/profile");
+      await delay(1); // Delay for smoother ui flow (see logout delay comment)
+      setAuthError(null);
     }
-  };
 
-  const logout = async () => {
-    navigate("/login");
-    await axiosInstance.post("/api/v1/auth/logout");
-    setAuthStatus("unauthenticated");
-    setUser(null);
-  };
+  } catch (error) {
+    setAuthStatus('unauthenticated');
 
-  return (
-    <AuthContext.Provider value={{ user, authStatus, authError, clearAuthError, login, logout }}>
-      {children}
-    </AuthContext.Provider>
-  );
+    if (axios.isAxiosError<ApiError>(error) && error.response) {
+      console.log(error.response?.data.timestamp + " " + error.response?.data.error);
+      setAuthError(error.response.data);
+    }
+    else console.log("Unknown error: " + error);
+  }
+};
+
+const logout = async () => {
+  navigate("/login");
+  await axiosInstance.post("/api/v1/auth/logout");
+  setAuthStatus("unauthenticated");
+  setUser(null);
+};
+
+return (
+  <AuthContext.Provider value={{ user, authStatus, authError, clearAuthError, login, logout }}>
+    {children}
+  </AuthContext.Provider>
+);
 };
 
 export default AuthContextProvider;
